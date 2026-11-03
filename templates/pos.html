@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Consenso PoS{% endblock %}
+{% block page %}pos{% endblock %}
+{% block eyebrow %}Prueba de participación{% endblock %}
+{% block heading %}Ronda PoS y certificado 2/3{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Máquina de estados PoS</h1>
+    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Apuestas, sorteo ponderado reproducible, candidato, votación y certificado verificable dentro del bloque.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <span class="badge badge-outline">peso = apuesta</span>
+    <span class="badge badge-outline">3V ≥ 2A</span>
+    <span class="badge badge-outline">castigo A</span>
+  </div>
+</div>
+
+<div id="pos-mode-warning" class="alert alert-warning mt-5 hidden text-sm">
+  <span>El modo actual no es PoS. Cambia el consenso en Configurar o inicia el simulador en PoS.</span>
+</div>
+
+<section class="panel mt-6" aria-labelledby="pos-steps-title">
+  <div class="panel-header">
+    <div>
+      <h2 id="pos-steps-title" class="panel-title">Estado de la ronda</h2>
+      <p class="mt-1 text-xs text-base-content/50">La semilla y el hash anterior hacen reproducible el sorteo.</p>
+    </div>
+    <span id="pos-state" class="badge badge-ghost">INACTIVO</span>
+  </div>
+  <div class="p-5">
+    <div id="pos-steps" class="flex flex-wrap gap-2" aria-label="Estados PoS">
+      <span class="step-badge" data-state="APUESTAS">1. Apuestas</span>
+      <span class="step-badge" data-state="SORTEO">2. Sorteo</span>
+      <span class="step-badge" data-state="CANDIDATO">3. Candidato</span>
+      <span class="step-badge" data-state="VOTACION">4. Votación</span>
+      <span class="step-badge" data-state="ACEPTADO">Aceptado</span>
+      <span class="step-badge" data-state="RECHAZADO">Rechazado</span>
+      <span class="step-badge" data-state="SUSPENDIDO">Suspendido</span>
+    </div>
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl border border-base-300 p-3"><p class="eyebrow">Proponente</p><p id="pos-proposer" class="mt-1 font-mono text-sm">—</p></div>
+      <div class="rounded-xl border border-base-300 p-3"><p class="eyebrow">Intento de sorteo</p><p id="pos-attempt" class="mt-1 font-mono text-sm">—</p></div>
+      <div class="rounded-xl border border-base-300 p-3"><p class="eyebrow">Peso a favor / total</p><p id="pos-votes-summary" class="mt-1 font-mono text-sm">0 / 0</p></div>
+      <div class="rounded-xl border border-base-300 p-3"><p class="eyebrow">Umbral 2/3</p><p id="pos-threshold" class="mt-1 text-sm font-semibold">—</p></div>
+    </div>
+    <div id="pos-result" class="mt-4 hidden rounded-xl border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<div class="mt-6 grid gap-4 xl:grid-cols-[1fr_1fr]">
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">1 · Apuestas</h2><span class="text-xs text-base-content/45">saldo disponible</span></div>
+    <div class="p-5">
+      <div id="pos-stake-inputs" class="space-y-2">
+        <p class="text-sm text-base-content/50">Cargando validadores…</p>
+      </div>
+      <label class="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3">
+        <input id="pos-dishonest" type="checkbox" class="checkbox checkbox-warning checkbox-sm">
+        <span><span class="block text-sm font-medium">Proponente deshonesto</span><span class="block text-xs text-base-content/55">Si el bloque se rechaza, pierde su apuesta (Regla A).</span></span>
+      </label>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button id="pos-start" class="btn btn-primary btn-sm">Iniciar ronda PoS</button>
+        <button id="pos-reset" class="btn btn-ghost btn-sm">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="panel-title">2 · Votación</h2><span class="text-xs text-base-content/45">firma Ed25519 por validador</span></div>
+    <div class="p-5">
+      <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
+        <label class="form-control">
+          <span class="label-text text-xs">Validador</span>
+          <select id="pos-validator" class="select select-bordered select-sm"></select>
+        </label>
+        <div class="flex items-end gap-2">
+          <button id="pos-vote-yes" class="btn btn-success btn-sm">Sí</button>
+          <button id="pos-vote-no" class="btn btn-error btn-sm">No</button>
+        </div>
+      </div>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button id="pos-vote-all-yes" class="btn btn-outline btn-sm">Sí a todos</button>
+        <button id="pos-vote-all-no" class="btn btn-outline btn-sm">No a todos</button>
+        <button id="pos-finalize" class="btn btn-primary btn-sm">Cerrar y certificar</button>
+      </div>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl bg-base-200/70 p-3"><p class="eyebrow">Votos emitidos</p><div id="pos-votes" class="mt-2 space-y-1 text-xs"></div></div>
+        <div class="rounded-xl bg-base-200/70 p-3"><p class="eyebrow">Apuestas</p><div id="pos-stakes-list" class="mt-2 space-y-1 text-xs"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel mt-4">
+  <div class="panel-header"><h2 class="panel-title">Certificado y trazabilidad</h2><span class="text-xs text-base-content/45">prueba autocontenida</span></div>
+  <div class="grid gap-4 p-5 lg:grid-cols-[1fr_1.2fr]">
+    <div>
+      <p class="eyebrow">Historial de estados</p>
+      <div id="pos-history" class="mt-2 flex flex-wrap gap-1 text-[11px]"></div>
+      <p class="eyebrow mt-5">Resultado</p>
+      <p id="pos-cert-status" class="mt-2 text-sm text-base-content/60">Aún no hay certificado.</p>
+    </div>
+    <div>
+      <p class="eyebrow">pos_proof</p>
+      <pre id="pos-cert" class="code-block mt-2">—</pre>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme="manifestaDark"] {
+    color-scheme: dark;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply min-h-screen bg-base-100 text-base-content antialiased;
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+}
+
+@layer components {
+  .app-shell {
+    @apply min-h-screen lg:grid lg:grid-cols-[260px_1fr];
+  }
+  .sidebar {
+    @apply border-r border-base-300 bg-base-200/80 backdrop-blur lg:sticky lg:top-0 lg:h-screen;
+  }
+  .sidebar-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-base-content/70 transition hover:bg-base-300/80 hover:text-base-content;
+  }
+  .sidebar-link.active {
+    @apply bg-primary text-primary-content shadow-sm;
+  }
+  .topbar {
+    @apply sticky top-0 z-30 border-b border-base-300 bg-base-100/85 backdrop-blur;
+  }
+  .page-title {
+    @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-base-content/50;
+  }
+  .metric-card {
+    @apply rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md;
+  }
+  .metric-value {
+    @apply mt-2 font-mono text-2xl font-semibold tracking-tight;
+  }
+  .panel {
+    @apply rounded-2xl border border-base-300 bg-base-100 shadow-sm;
+  }
+  .panel-header {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-5 py-4;
+  }
+  .panel-title {
+    @apply text-sm font-semibold uppercase tracking-[0.12em] text-base-content/70;
+  }
+  .mono {
+    @apply font-mono text-xs;
+  }
+  .hash {
+    @apply font-mono text-[11px] text-base-content/60;
+  }
+  .race-track {
+    @apply h-2.5 w-full overflow-hidden rounded-full bg-base-300;
+  }
+  .race-fill {
+    @apply h-full rounded-full bg-primary transition-all duration-500;
+  }
+  .race-fill.winner {
+    @apply bg-success;
+  }
+  .status-dot {
+    @apply inline-block h-2 w-2 rounded-full bg-base-content/30;
+  }
+  .status-dot.on {
+    @apply bg-success;
+  }
+  .status-dot.mining {
+    @apply bg-warning animate-pulse;
+  }
+  .status-dot.error {
+    @apply bg-error;
+  }
+  .event-row {
+    @apply grid grid-cols-[auto_1fr] gap-3 border-b border-base-300/70 py-3 last:border-0;
+  }
+  .event-icon {
+    @apply mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-base-200 text-xs font-bold text-base-content/70;
+  }
+  .event-block .event-icon {
+    @apply bg-primary/15 text-primary;
+  }
+  .event-warn .event-icon {
+    @apply bg-warning/15 text-warning;
+  }
+  .event-bad .event-icon {
+    @apply bg-error/15 text-error;
+  }
+  .event-good .event-icon {
+    @apply bg-success/15 text-success;
+  }
+  .table-compact th {
+    @apply whitespace-nowrap text-[11px] uppercase tracking-wider text-base-content/50;
+  }
+  .table-compact td {
+    @apply whitespace-nowrap;
+  }
+  .step-badge {
+    @apply rounded-full border border-base-300 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-base-content/50;
+  }
+  .step-badge.active {
+    @apply border-primary bg-primary text-primary-content;
+  }
+  .step-badge.done {
+    @apply border-primary/30 bg-primary/10 text-primary;
+  }
+  .step-badge.rejected {
+    @apply border-error/30 bg-error/10 text-error;
+  }
+  .code-block {
+    @apply max-h-72 overflow-auto rounded-xl bg-neutral p-4 font-mono text-[11px] leading-relaxed text-neutral-content;
+  }
+  .toast-stack {
+    @apply pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(92vw,420px)] flex-col gap-2;
+  }
+  .toast-item {
+    @apply pointer-events-auto rounded-xl border border-base-300 bg-base-100 p-3 text-sm shadow-lg;
+  }
+  .nav-scroll {
+    @apply flex gap-1 overflow-x-auto pb-1;
+  }
+  .nav-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+  .nav-scroll::-webkit-scrollbar-thumb {
+    @apply rounded bg-base-300;
+  }
+  .sticky-actions {
+    @apply sticky bottom-0 z-20 -mx-4 border-t border-base-300 bg-base-100/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

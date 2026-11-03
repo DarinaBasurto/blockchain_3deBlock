@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block eyebrow %}Vista general{% endblock %}
+{% block heading %}Dashboard de la simulación{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Estado de la red</h1>
+    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Una cadena en memoria, N nodos y dos consensos. Todo lo que ves se actualiza cada 400 ms.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button id="mine-button" class="btn btn-primary btn-sm gap-2">Iniciar minado</button>
+    <a href="{{ url_for('pos') }}" class="btn btn-outline btn-sm">Ir a PoS</a>
+  </div>
+</div>
+
+<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Métricas">
+  <div class="metric-card"><p class="eyebrow">Altura</p><p id="metric-height" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">bloques confirmados</p></div>
+  <div class="metric-card"><p class="eyebrow">Nodos</p><p id="metric-nodes" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">N configurable</p></div>
+  <div class="metric-card"><p class="eyebrow">Mempool</p><p id="metric-mempool" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">transacciones pendientes</p></div>
+  <div class="metric-card"><p class="eyebrow">Consenso</p><p id="metric-mode" class="metric-value uppercase">pow</p><p class="mt-1 text-[11px] text-base-content/45">PoW o PoS</p></div>
+  <div class="metric-card"><p class="eyebrow">Cadena</p><p id="metric-valid" class="metric-value text-success">válida</p><p id="metric-motivo" class="mt-1 truncate text-[11px] text-base-content/45">sin alteraciones</p></div>
+</section>
+
+<div class="mt-6 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+  <section class="panel" aria-labelledby="race-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="race-title" class="panel-title">Carrera PoW</h2>
+        <p class="mt-1 text-xs text-base-content/50">Nonces disjuntos: el nodo i prueba i, i+N, i+2N…</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="race-state" class="badge badge-ghost badge-sm">en espera</span>
+        <span id="race-attempts" class="mono text-[11px] text-base-content/45">0 intentos</span>
+      </div>
+    </div>
+    <div id="race-list" class="space-y-3 p-5">
+      <p class="text-sm text-base-content/50">Inicia una ronda para ver la competencia.</p>
+    </div>
+    <div class="border-t border-base-300 px-5 py-3 text-[11px] text-base-content/45">
+      Desempate: gana el hash lexicográficamente menor. Al primer ganador se detienen todos los hilos.
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Enviar transacción</h2>
+      <a href="{{ url_for('red') }}" class="text-xs font-medium text-primary hover:underline">Ver nodos</a>
+    </div>
+    <div class="p-5">
+      {% include "_tx_form.html" %}
+    </div>
+  </section>
+</div>
+
+<div class="mt-6 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+  <section class="panel" aria-labelledby="recent-blocks-title">
+    <div class="panel-header">
+      <h2 id="recent-blocks-title" class="panel-title">Últimos bloques</h2>
+      <a href="{{ url_for('cadena') }}" class="text-xs font-medium text-primary hover:underline">Cadena completa</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table table-compact table-sm">
+        <thead><tr><th>Altura</th><th>Hash</th><th>Minero</th><th>Tx</th><th>Consenso</th></tr></thead>
+        <tbody id="recent-blocks-body"><tr><td colspan="5" class="text-center text-base-content/45">Sin bloques todavía.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="recent-events-title">
+    <div class="panel-header">
+      <h2 id="recent-events-title" class="panel-title">Bitácora reciente</h2>
+      <a href="{{ url_for('bitacora') }}" class="text-xs font-medium text-primary hover:underline">Ver todo</a>
+    </div>
+    <div id="recent-events" class="max-h-[360px] overflow-auto px-5 py-2">
+      <p class="py-6 text-center text-sm text-base-content/45">Los eventos aparecerán aquí.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

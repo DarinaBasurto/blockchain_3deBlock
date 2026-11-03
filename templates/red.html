@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Red y nodos{% endblock %}
+{% block page %}red{% endblock %}
+{% block eyebrow %}Topología{% endblock %}
+{% block heading %}Red y nodos{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Nodos de la simulación</h1>
+    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Cada nodo tiene su propia copia de la cadena y su mempool. La difusión es en memoria y los nonces PoW son disjuntos.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button id="mine-button" class="btn btn-primary btn-sm">Iniciar minado</button>
+    <a href="{{ url_for('pos') }}" class="btn btn-outline btn-sm">Ronda PoS</a>
+  </div>
+</div>
+
+<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumen de red">
+  <div class="metric-card"><p class="eyebrow">Nodos</p><p id="metric-nodes" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">N configurable</p></div>
+  <div class="metric-card"><p class="eyebrow">Altura</p><p id="metric-height" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">bloques confirmados</p></div>
+  <div class="metric-card"><p class="eyebrow">Mempool</p><p id="metric-mempool" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">pendientes</p></div>
+  <div class="metric-card"><p class="eyebrow">Consenso</p><p id="metric-mode" class="metric-value uppercase">pow</p><p class="mt-1 text-[11px] text-base-content/45">modo activo</p></div>
+</section>
+
+<div class="mt-6 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+  <section class="panel" aria-labelledby="node-grid-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="node-grid-title" class="panel-title">Estado por nodo</h2>
+        <p class="mt-1 text-xs text-base-content/50">Saldo disponible vs. pendiente de maduración.</p>
+      </div>
+      <span class="badge badge-ghost badge-sm">polling 400 ms</span>
+    </div>
+    <div id="node-grid" class="grid gap-3 p-5 sm:grid-cols-2">
+      <p class="text-sm text-base-content/50">Cargando nodos…</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="race-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="race-title" class="panel-title">Carrera PoW</h2>
+        <p class="mt-1 text-xs text-base-content/50">El nodo i prueba i, i+N, i+2N…</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="race-state" class="badge badge-ghost badge-sm">en espera</span>
+        <span id="race-attempts" class="mono text-[11px] text-base-content/45">0 intentos</span>
+      </div>
+    </div>
+    <div id="race-list" class="space-y-3 p-5">
+      <p class="text-sm text-base-content/50">Inicia una ronda para ver la competencia.</p>
+    </div>
+    <div class="border-t border-base-300 px-5 py-3 text-[11px] text-base-content/45">Desempate por hash menor. Un ganador detiene todos los hilos.</div>
+  </section>
+</div>
+
+<section class="panel mt-4" aria-labelledby="node-table-title">
+  <div class="panel-header">
+    <h2 id="node-table-title" class="panel-title">Detalle contable</h2>
+    <span class="badge badge-outline badge-sm">N0–N{{ config.num_nodes - 1 }}</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table table-compact table-sm">
+      <thead><tr><th>Nodo</th><th>Dirección</th><th>Altura</th><th>Mempool</th><th>Intentos</th><th>Disponible</th><th>Pendiente</th><th>Estado</th></tr></thead>
+      <tbody id="node-table-body"><tr><td colspan="8" class="text-center text-base-content/45">Cargando…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Cadena{% endblock %}
+{% block page %}cadena{% endblock %}
+{% block eyebrow %}Contabilidad{% endblock %}
+{% block heading %}Cadena de bloques{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Cadena completa</h1>
+    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Cada bloque enlaza su predecesor por hash. La validación verifica PoW, Merkle, firmas y certificados PoS.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <button id="chain-refresh" class="btn btn-outline btn-sm">Actualizar</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Volver al dashboard</a>
+  </div>
+</div>
+
+<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Métricas de cadena">
+  <div class="metric-card"><p class="eyebrow">Estado</p><p id="chain-valid" class="metric-value text-success">válida</p><p id="chain-reason" class="mt-1 truncate text-[11px] text-base-content/45">sin alteraciones</p></div>
+  <div class="metric-card"><p class="eyebrow">Altura</p><p id="chain-height" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">punta actual</p></div>
+  <div class="metric-card"><p class="eyebrow">Bloques</p><p id="chain-count" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">incluye génesis</p></div>
+  <div class="metric-card"><p class="eyebrow">Validadores</p><p id="chain-validators" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">certificados PoS</p></div>
+</section>
+
+<section class="panel mt-6">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Demostración de alteración</h2>
+      <p class="mt-1 text-xs text-base-content/50">Modifica un campo y comprueba cómo la validación rechaza la cadena. Luego reinicia.</p>
+    </div>
+    <span class="badge badge-warning badge-sm">solo demo</span>
+  </div>
+  <form id="tamper-form" class="grid gap-3 p-5 sm:grid-cols-[1fr_1fr_auto]">
+    <label class="form-control">
+      <span class="label-text text-xs">Índice del bloque</span>
+      <input id="tamper-index" type="number" min="0" value="0" class="input input-bordered input-sm" required>
+    </label>
+    <label class="form-control">
+      <span class="label-text text-xs">Campo</span>
+      <select id="tamper-field" class="select select-bordered select-sm">
+        <option value="hash">hash</option>
+        <option value="hash_anterior">hash_anterior</option>
+        <option value="merkle_root">merkle_root</option>
+        <option value="nonce">nonce</option>
+        <option value="monto">monto de la primera tx</option>
+      </select>
+    </label>
+    <div class="flex items-end"><button class="btn btn-warning btn-sm" type="submit">Alterar bloque</button></div>
+  </form>
+  <div id="tamper-result" class="hidden border-t border-base-300 px-5 py-3 text-sm" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel mt-6" aria-labelledby="chain-blocks-title">
+  <div class="panel-header">
+    <h2 id="chain-blocks-title" class="panel-title">Bloques</h2>
+    <span class="badge badge-ghost badge-sm">hash → prev_hash</span>
+  </div>
+  <div id="chain-blocks" class="space-y-3 p-5">
+    <p class="text-sm text-base-content/50">Cargando cadena…</p>
+  </div>
+</section>
+{% endblock %}

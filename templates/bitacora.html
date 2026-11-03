@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Bitácora{% endblock %}
+{% block page %}bitacora{% endblock %}
+{% block eyebrow %}Trazabilidad{% endblock %}
+{% block heading %}Bitácora de eventos{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="page-title">Todo lo que pasó</h1>
+    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Bloques, transacciones, rondas PoS, castigos, recompensas acreditadas y demostraciones de alteración.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <span id="event-count" class="badge badge-ghost">0 eventos</span>
+    <button id="event-refresh" class="btn btn-outline btn-sm">Actualizar</button>
+  </div>
+</div>
+
+<section class="panel mt-6">
+  <div class="panel-header">
+    <h2 class="panel-title">Filtros</h2>
+    <div class="nav-scroll" role="group" aria-label="Filtros de bitácora">
+      <button class="btn btn-xs filter-btn active" data-filter="all">Todo</button>
+      <button class="btn btn-xs filter-btn" data-filter="tx">Transacciones</button>
+      <button class="btn btn-xs filter-btn" data-filter="block">Bloques</button>
+      <button class="btn btn-xs filter-btn" data-filter="pos">PoS</button>
+      <button class="btn btn-xs filter-btn" data-filter="reward">Recompensas</button>
+      <button class="btn btn-xs filter-btn" data-filter="error">Rechazos</button>
+    </div>
+  </div>
+  <div id="event-list" class="max-h-[70vh] overflow-auto px-5 py-2">
+    <p class="py-8 text-center text-sm text-base-content/45">Los eventos aparecerán aquí.</p>
+  </div>
+</section>
+{% endblock %}
