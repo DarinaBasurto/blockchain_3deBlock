@@ -33,7 +33,7 @@ Fuente de verdad: `/home/sayi/.opencode/plan/PLAN_MAESTRO_BLOCKCHAIN.md`.
 ## Fase 5 — Suite Sección 5
 - [x] Completar los 25 casos.
 - [x] Eliminar `xfail` y placeholders.
-- [x] Suite completa: 51 tests pasando.
+- [x] Suite completa: 75 tests pasando.
 
 ## Fase 6 — ZKP y claves
 - [x] `nucleo/zkp.py`.
@@ -53,6 +53,7 @@ Fuente de verdad: `/home/sayi/.opencode/plan/PLAN_MAESTRO_BLOCKCHAIN.md`.
 - 2026-11-03: creado el backlog; movidos los docs de ManifestaNet; estructura inicial.
 - 2026-11-03: núcleo, API y UI implementados.
 - 2026-11-03: suite de 51 tests en verde; cobertura total 76%.
+- 2026-12-01: 75 tests en verde; evidencia de auditoría y pruebas de rutas mutables añadidas.
 - 2026-11-03: auditoría estática, pip-audit y corrección de B110.
 - 2026-11-03: documentación final.
 - 2026-11-03: commit inicial en `main` con 45 archivos; 51 tests en verde.

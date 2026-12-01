@@ -69,8 +69,8 @@ La prueba se puede incluir en `data["zkp"]`; el nodo la verifica antes de acepta
 
 ## 6. Pruebas y auditoría
 
-- 51 pruebas con `pytest`, incluyendo concurrencia, timeout, doble gasto, certificado PoS y ZKP.
-- Cobertura aproximada: 76 % del núcleo (puede variar al añadir pruebas).
+- 75 pruebas con `pytest`, incluyendo concurrencia, timeout, doble gasto, certificado PoS y ZKP.
+- Cobertura global: 76 % (puede variar al añadir pruebas).
 - `bandit`: sin hallazgos.
 - `pip-audit`: sin vulnerabilidades conocidas.
 - Revisión de seguridad con subagente de IA; hallazgos y correcciones en `AUDITORIA_IA.md`.

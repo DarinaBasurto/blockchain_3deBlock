@@ -12,7 +12,7 @@ El caso de uso es **ManifestaNet**: la cadena guarda el hash y los metadatos mí
 ## Instalación limpia
 
 ```bash
-cd /home/sayi/projects/blockchain
+cd /home/sayi/projects/blockchain_3deBlock
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -38,7 +38,7 @@ bandit -r nucleo app.py
 pip-audit -r requirements.txt
 ```
 
-Estado actual: **51 pruebas pasan**, cobertura global ~76 %, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
+Estado actual: **75 pruebas pasan**, cobertura global 76 %, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
 
 ## Arquitectura
 
@@ -101,4 +101,4 @@ Justificación frente a multifirma, Shamir y ring signatures: ZKP aporta privaci
 
 ## Nota sobre el repositorio legado
 
-`blockchain_3deBlock/` es el proyecto anterior y se conserva como referencia. No se importa, no se ejecuta y está excluido de `pytest`, `bandit` y del repositorio git nuevo.
+`blockchain/` es el proyecto anterior y se conserva como referencia. No se importa, no se ejecuta y está excluido de `pytest`, `bandit` y del repositorio git nuevo.

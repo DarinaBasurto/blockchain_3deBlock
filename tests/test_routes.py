@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import threading
 
+import pytest
+
 import app as appmod
 
 
@@ -236,3 +238,41 @@ def test_zkp_verify_prueba_manipulada(client):
     assert respuesta.status_code == 400
     assert respuesta.get_json()["ok"] is False
     assert respuesta.get_json()["codigo"] == "ZKP_INVALIDA"
+
+
+@pytest.mark.parametrize("ruta", ["/minar", "/reset", "/pos_finalize"])
+def test_rutas_mutables_exigen_json(client, ruta):
+    respuesta = client.post(ruta, data="", content_type="text/plain")
+    assert respuesta.status_code == 415, (ruta, respuesta.get_data(as_text=True))
+    assert respuesta.get_json()["codigo"] == "CONTENT_TYPE"
+
+
+@pytest.mark.parametrize("campo", ["num_nodes", "dificultad", "modo"])
+def test_config_exige_campos(client, campo):
+    datos = {"num_nodes": 10, "dificultad": 3, "modo": "pow", "semilla": "routes"}
+    datos.pop(campo)
+    respuesta = client.post("/config", json=datos)
+    assert respuesta.status_code == 400, (campo, respuesta.get_data(as_text=True))
+    assert campo in respuesta.get_json()["mensaje"]
+
+
+def test_declaracion_hash_distinto(client):
+    respuesta = client.post(
+        "/transaccion",
+        json={
+            "proposito": "declaracion",
+            "emisor": "N0",
+            "tipo_declaracion": "inicial",
+            "ejercicio": 2028,
+            "contenido": "documento-hash-distinto",
+            "hash_declaracion": "00" * 32,
+        },
+    )
+    assert respuesta.status_code == 400, respuesta.get_data(as_text=True)
+    assert respuesta.get_json()["codigo"] == "HASH_DECLARACION"
+
+
+def test_error_zkp_es_html(client):
+    respuesta = client.get("/zkp/no-existe")
+    assert respuesta.status_code == 404
+    assert respuesta.mimetype == "text/html"

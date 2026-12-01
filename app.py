@@ -275,6 +275,7 @@ def transaccion():
 # ---------------------------------------------------------------------------
 @app.post("/minar")
 def minar():
+    _datos_entrada()
     return _ok(SIM.iniciar_minado())
 
 
@@ -297,6 +298,7 @@ def config():
 
 @app.post("/reset")
 def reset():
+    _datos_entrada()
     return _ok({"config": SIM.reset(), "mensaje": "Simulación reiniciada"})
 
 
@@ -348,6 +350,7 @@ def pos_vote():
 
 @app.post("/pos_finalize")
 def pos_finalize():
+    _datos_entrada()
     return _ok(SIM.finalizar_pos())
 
 
@@ -442,9 +445,28 @@ def _handle_validacion(exc: ValueError):
     return _error("ENTRADA_INVALIDA", str(exc), 400)
 
 
+RUTAS_API = frozenset(
+    {
+        "/estado",
+        "/cadena.json",
+        "/transaccion",
+        "/minar",
+        "/config",
+        "/reset",
+        "/alterar",
+        "/pos_round",
+        "/pos_vote",
+        "/pos_finalize",
+        "/zkp/prove",
+        "/zkp/verify",
+        "/zkp/hash",
+    }
+)
+
+
 @app.errorhandler(HTTPException)
 def _handle_http(exc: HTTPException):
-    if request.path.startswith(("/estado", "/cadena.json", "/transaccion", "/minar", "/config", "/reset", "/alterar", "/pos_", "/zkp")):
+    if request.path in RUTAS_API:
         return _error("HTTP_ERROR", exc.description or "Error HTTP", exc.code or 400)
     return render_template("error.html", codigo=exc.code, mensaje=exc.description), exc.code
 
