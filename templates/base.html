@@ -9,6 +9,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Simulador didáctico de blockchain 3deBlock con PoW, PoS y ZKP.">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}3deBlock{% endblock %} · Simulador blockchain</title>
   <script>
     (() => {
@@ -16,89 +17,94 @@
       if (t === "manifestaDark") document.documentElement.dataset.theme = "manifestaDark";
     })();
   </script>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/Outfit-Variable.ttf') }}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="app-shell" data-page="{% block page %}dashboard{% endblock %}">
-  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full p-4 transition-transform lg:static lg:translate-x-0">
-    <div class="flex items-center justify-between">
+  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-[264px] -translate-x-full transition-transform lg:static lg:translate-x-0">
+    <div class="flex items-start justify-between gap-2">
       <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3" aria-label="Inicio 3deBlock">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-content shadow-sm">
-          {{ icon("chain", "h-5 w-5") }}
-        </span>
+        <span class="brand-mark">{{ icon("chain", "h-5 w-5") }}</span>
         <span>
-          <span class="block text-sm font-bold tracking-tight">3deBlock</span>
-          <span class="block text-[10px] uppercase tracking-[0.18em] text-base-content/50">ManifestaNet lab</span>
+          <span class="block text-base font-semibold tracking-tight text-white">3deBlock</span>
+          <span class="block text-[10px] uppercase tracking-[0.2em] text-white/45">ManifestaNet lab</span>
         </span>
       </a>
-      <button id="sidebar-close" class="btn btn-ghost btn-sm lg:hidden" aria-label="Cerrar menú">✕</button>
+      <button id="sidebar-close" class="btn btn-ghost btn-sm text-white/60 lg:hidden" aria-label="Cerrar menú">✕</button>
     </div>
 
-    <nav class="mt-8 space-y-1" aria-label="Navegación principal">
-      <a class="sidebar-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}">{{ icon("dashboard") }}<span>Dashboard</span></a>
-      <a class="sidebar-link {% if request.path == '/red' %}active{% endif %}" href="{{ url_for('red') }}">{{ icon("network") }}<span>Red y nodos</span></a>
-      <a class="sidebar-link {% if request.path == '/pos' %}active{% endif %}" href="{{ url_for('pos') }}">{{ icon("vote") }}<span>Consenso PoS</span></a>
-      <a class="sidebar-link {% if request.path == '/cadena' %}active{% endif %}" href="{{ url_for('cadena') }}">{{ icon("chain") }}<span>Cadena</span></a>
-      <a class="sidebar-link {% if request.path == '/zkp' %}active{% endif %}" href="{{ url_for('zkp') }}">{{ icon("lock") }}<span>Prueba ZKP</span></a>
-      <a class="sidebar-link {% if request.path == '/bitacora' %}active{% endif %}" href="{{ url_for('bitacora') }}">{{ icon("log") }}<span>Bitácora</span></a>
+    <div class="mt-10 flex items-center justify-between px-1">
+      <span class="text-[10px] uppercase tracking-[0.22em] text-white/35">Recorrido</span>
+      <span class="font-mono text-[10px] text-white/30">06 pasos</span>
+    </div>
+
+    <nav class="mt-3 space-y-1" aria-label="Navegación principal">
+      <a class="sidebar-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-num">01</span><span>Vista general</span></a>
+      <a class="sidebar-link {% if request.path == '/red' %}active{% endif %}" href="{{ url_for('red') }}"><span class="nav-num">02</span><span>Red y nodos</span></a>
+      <a class="sidebar-link {% if request.path == '/pos' %}active{% endif %}" href="{{ url_for('pos') }}"><span class="nav-num">03</span><span>Consenso PoS</span></a>
+      <a class="sidebar-link {% if request.path == '/cadena' %}active{% endif %}" href="{{ url_for('cadena') }}"><span class="nav-num">04</span><span>Cadena</span></a>
+      <a class="sidebar-link {% if request.path == '/zkp' %}active{% endif %}" href="{{ url_for('zkp') }}"><span class="nav-num">05</span><span>Prueba ZKP</span></a>
+      <a class="sidebar-link {% if request.path == '/bitacora' %}active{% endif %}" href="{{ url_for('bitacora') }}"><span class="nav-num">06</span><span>Bitácora</span></a>
     </nav>
 
-    <div class="mt-8 rounded-2xl border border-base-300 bg-base-100 p-4">
+    <div class="sidebar-status mt-8">
       <div class="flex items-center justify-between">
         <span class="eyebrow">Red</span>
         <span id="net-dot" class="status-dot"></span>
       </div>
-      <div class="mt-2 flex items-baseline justify-between">
-        <span class="text-xs text-base-content/60">Altura</span>
-        <span id="side-height" class="mono font-semibold">0</span>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="text-[11px] text-white/45">Altura</span>
+        <span id="side-height" class="font-mono text-xs font-semibold text-white/85">0</span>
       </div>
       <div class="mt-1 flex items-baseline justify-between">
-        <span class="text-xs text-base-content/60">Modo</span>
-        <span id="side-mode" class="badge badge-ghost badge-sm uppercase">pow</span>
+        <span class="text-[11px] text-white/45">Modo</span>
+        <span id="side-mode" class="font-mono text-[10px] uppercase tracking-wider text-primary">pow</span>
       </div>
       <div class="mt-1 flex items-baseline justify-between">
-        <span class="text-xs text-base-content/60">Nodos</span>
-        <span id="side-nodes" class="mono font-semibold">0</span>
+        <span class="text-[11px] text-white/45">Nodos</span>
+        <span id="side-nodes" class="font-mono text-xs font-semibold text-white/85">0</span>
       </div>
     </div>
 
-    <div class="mt-4 rounded-2xl bg-base-200/70 p-3 text-[11px] leading-relaxed text-base-content/60">
-      Simulación local. Los datos personales de ManifestaNet nunca se suben a la cadena: solo hashes y metadatos.
-    </div>
+    <p class="sidebar-note">Los datos personales de ManifestaNet nunca se suben a la cadena: solo hashes y metadatos.</p>
   </aside>
 
   <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden"></div>
 
   <div class="min-w-0">
     <header class="topbar">
-      <div class="flex h-16 items-center gap-3 px-4 sm:px-6">
+      <div class="flex h-[74px] items-center gap-3 px-4 sm:px-6">
         <button id="sidebar-open" class="btn btn-ghost btn-sm lg:hidden" aria-label="Abrir menú">{{ icon("menu") }}</button>
         <div class="min-w-0">
           <p class="eyebrow">{% block eyebrow %}Simulador{% endblock %}</p>
-          <p class="truncate text-sm font-semibold">{% block heading %}Panel de control{% endblock %}</p>
+          <div class="mt-1 flex items-baseline gap-3">
+            <p class="truncate text-sm font-semibold">{% block heading %}Panel de control{% endblock %}</p>
+            <span class="hidden shrink-0 font-mono text-[10px] tracking-[0.14em] text-base-content/30 sm:inline">PASO {% block step %}01{% endblock %} / 06</span>
+          </div>
         </div>
         <div class="ml-auto flex items-center gap-2">
-          <span id="top-status" class="hidden items-center gap-2 rounded-full border border-base-300 px-3 py-1.5 text-xs text-base-content/60 sm:flex">
+          <span id="top-status" class="hidden items-center gap-2 rounded-full border border-base-300 bg-base-100 px-3 py-1.5 text-[11px] text-base-content/55 sm:flex">
             <span id="top-status-dot" class="status-dot"></span>
             <span id="top-status-text">Listo</span>
           </span>
-          <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle" aria-label="Cambiar tema" title="Cambiar tema">
-            <span class="hidden dark:inline">{{ icon("sun", "h-5 w-5") }}</span>
-            <span class="inline dark:hidden">{{ icon("moon", "h-5 w-5") }}</span>
+          <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle text-base-content/55" aria-label="Cambiar tema" title="Cambiar tema">
+            <span class="theme-icon theme-icon-sun">{{ icon("sun", "h-5 w-5") }}</span>
+            <span class="theme-icon theme-icon-moon">{{ icon("moon", "h-5 w-5") }}</span>
           </button>
-          <button id="open-config" class="btn btn-outline btn-sm gap-2">
+          <button id="open-config" class="btn btn-outline btn-sm gap-2 border-base-300">
             {{ icon("settings", "h-4 w-4") }}<span class="hidden sm:inline">Configurar</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:py-8">
+    <main class="mx-auto w-full max-w-[1480px] px-4 py-8 sm:px-6 lg:py-10">
       {% block content %}{% endblock %}
-      <footer class="mt-10 border-t border-base-300 pt-4 text-[11px] text-base-content/45">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span>3deBlock · simulador didáctico · PoW + PoS + ZKP Schnorr</span>
-          <span class="mono">{{ "%.0f"|format(0) }} datos on-chain: hashes y metadatos</span>
-        </div>
+      {% block page_nav %}{% endblock %}
+      <footer class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-5 text-[10px] text-base-content/35">
+        <span class="font-semibold uppercase tracking-[0.16em] text-base-content/50">3deBlock · ManifestaNet</span>
+        <span>PoW · PoS · ZKP Schnorr</span>
+        <span class="font-mono">on-chain: hashes y metadatos</span>
       </footer>
     </main>
   </div>

@@ -1,33 +1,79 @@
 {% extends "base.html" %}
 {% block title %}Cadena{% endblock %}
 {% block page %}cadena{% endblock %}
-{% block eyebrow %}Contabilidad{% endblock %}
+{% block eyebrow %}Paso 04 · Contabilidad{% endblock %}
 {% block heading %}Cadena de bloques{% endblock %}
+{% block step %}04{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4">
-  <div>
-    <h1 class="page-title">Cadena completa</h1>
-    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Cada bloque enlaza su predecesor por hash. La validación verifica PoW, Merkle, firmas y certificados PoS.</p>
+<section class="flex flex-wrap items-end justify-between gap-5">
+  <div class="max-w-3xl">
+    <p class="eyebrow">Contabilidad</p>
+    <h1 class="page-title mt-3">Cadena completa</h1>
+    <p class="lede mt-4">Cada bloque enlaza el hash del anterior. Si alguien cambia un dato, el hash deja de coincidir y la validación lo detecta.</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <button id="chain-refresh" class="btn btn-outline btn-sm">Actualizar</button>
-    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Volver al dashboard</a>
+    <button id="chain-refresh" class="btn btn-outline border-base-300">Actualizar</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Volver al inicio</a>
   </div>
-</div>
-
-<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Métricas de cadena">
-  <div class="metric-card"><p class="eyebrow">Estado</p><p id="chain-valid" class="metric-value text-success">válida</p><p id="chain-reason" class="mt-1 truncate text-[11px] text-base-content/45">sin alteraciones</p></div>
-  <div class="metric-card"><p class="eyebrow">Altura</p><p id="chain-height" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">punta actual</p></div>
-  <div class="metric-card"><p class="eyebrow">Bloques</p><p id="chain-count" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">incluye génesis</p></div>
-  <div class="metric-card"><p class="eyebrow">Validadores</p><p id="chain-validators" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">certificados PoS</p></div>
 </section>
 
-<section class="panel mt-6">
+<section class="concept-card mt-6">
+  <div class="concept-head">
+    <div>
+      <p class="concept-kicker">Concepto · 04</p>
+      <h2 class="mt-1 text-base font-semibold">Por qué la cadena es difícil de alterar</h2>
+    </div>
+    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">hash → prev_hash → merkle_root</span>
+  </div>
+  <dl class="concept-grid">
+    <div class="concept-item">
+      <dt>Qué es</dt>
+      <dd>Un bloque es una cabecera con el hash del bloque anterior, la raíz de Merkle de sus transacciones y un nonce.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>Para qué sirve</dt>
+      <dd>El encadenamiento hace que cambiar un bloque obligue a recalcular todos los siguientes; el costo crece con la altura.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>En el código</dt>
+      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque.validar()</code><br><code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">validar_bloque()</code></dd>
+    </div>
+    <div class="concept-item">
+      <dt>Se conecta con</dt>
+      <dd>Merkle resume las transacciones; PoW o el certificado PoS sellan la cabecera. La verificación ocurre en cada nodo.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="metric-strip mt-4" aria-label="Métricas de cadena">
+  <div class="metric-cell">
+    <p class="eyebrow">Estado</p>
+    <p id="chain-valid" class="metric-value text-success">válida</p>
+    <p id="chain-reason" class="metric-note truncate">sin alteraciones</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Altura</p>
+    <p id="chain-height" class="metric-value">0</p>
+    <p class="metric-note">punta actual</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Bloques</p>
+    <p id="chain-count" class="metric-value">0</p>
+    <p class="metric-note">incluye génesis</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Validadores</p>
+    <p id="chain-validators" class="metric-value">0</p>
+    <p class="metric-note">nodos registrados</p>
+  </div>
+</section>
+
+<section class="panel mt-4" aria-labelledby="tamper-title">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Demostración de alteración</h2>
-      <p class="mt-1 text-xs text-base-content/50">Modifica un campo y comprueba cómo la validación rechaza la cadena. Luego reinicia.</p>
+      <p class="panel-title">Demostración de alteración</p>
+      <h2 id="tamper-title" class="mt-1 text-base font-semibold">Rompe un bloque y mira la validación</h2>
     </div>
     <span class="badge badge-warning badge-sm">solo demo</span>
   </div>
@@ -51,13 +97,42 @@
   <div id="tamper-result" class="hidden border-t border-base-300 px-5 py-3 text-sm" role="status" aria-live="polite"></div>
 </section>
 
-<section class="panel mt-6" aria-labelledby="chain-blocks-title">
+<section class="panel mt-4" aria-labelledby="chain-blocks-title">
   <div class="panel-header">
-    <h2 id="chain-blocks-title" class="panel-title">Bloques</h2>
+    <div>
+      <p class="panel-title">Bloques</p>
+      <h2 id="chain-blocks-title" class="mt-1 text-base font-semibold">Del génesis a la punta</h2>
+    </div>
     <span class="badge badge-ghost badge-sm">hash → prev_hash</span>
   </div>
   <div id="chain-blocks" class="space-y-3 p-5">
-    <p class="text-sm text-base-content/50">Cargando cadena…</p>
+    <p class="empty-state">Cargando cadena…</p>
   </div>
 </section>
+
+<section class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="panel p-5">
+    <p class="panel-title">1 · Hash</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Se recalcula la cabecera completa y se compara con el hash almacenado.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">2 · Merkle</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">La raíz resume todas las transacciones; si una cambia, la raíz cambia.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">3 · Firmas</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Cada transacción y cada certificado PoS se verifica con Ed25519.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">4 · Claves</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Las claves de los nodos se derivan con PBKDF2-HMAC-SHA256; no hay clave privada en texto plano.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_nav %}
+<nav class="page-nav" aria-label="Navegación entre pasos">
+  <a class="page-nav-link" href="{{ url_for('pos') }}"><span aria-hidden="true">←</span> Paso 03 · Consenso PoS</a>
+  <a class="page-nav-link" href="{{ url_for('zkp') }}">Paso 05 · Prueba ZKP <span aria-hidden="true">→</span></a>
+</nav>
 {% endblock %}

@@ -49,8 +49,8 @@
     const stack = $("#toast-stack");
     if (!stack) return;
     const item = document.createElement("div");
-    item.className = "toast-item";
-    item.style.borderLeft = `4px solid var(--${kind === "error" ? "er" : kind === "success" ? "su" : "in"})`;
+    const tone = kind === "error" || kind === "success" ? kind : "info";
+    item.className = `toast-item toast-${tone}`;
     item.textContent = message;
     stack.appendChild(item);
     window.setTimeout(() => item.remove(), 5000);
@@ -117,7 +117,9 @@
     const txEmisor = $("#tx-emisor");
     if (txEmisor && !txEmisor.value && s.nodos[0]) txEmisor.value = s.nodos[0].id;
     const txReceptor = $("#tx-receptor");
-    if (txReceptor && !txReceptor.value && s.nodos[1]) txReceptor.value = s.nodos[1].id;
+    if (txReceptor && s.nodos[1] && txReceptor.value === txEmisor?.value) {
+      txReceptor.value = s.nodos[1].id;
+    }
     const zkpEmisor = $("#zkp-emisor");
     if (zkpEmisor && !zkpEmisor.value && s.nodos[0]) zkpEmisor.value = s.nodos[0].id;
     const posVal = $("#pos-validator");
@@ -178,12 +180,12 @@
 
   function renderRace(s) {
     const list = $("#race-list");
-    if (!list) return;
     const nodes = s.nodos || [];
     const maxAttempts = Math.max(1, ...nodes.map((n) => Number(n.intentos || 0)));
     const mining = s.mineria || {};
     setText("race-state", mining.activa ? "minando" : mining.ganador ? `ganador ${mining.ganador}` : "en espera");
     setText("race-attempts", `${num(mining.intentos_totales || 0)} intentos`);
+    if (!list) return;
     if (!nodes.length) {
       list.innerHTML = '<p class="text-sm text-base-content/50">Sin nodos.</p>';
       return;
@@ -320,7 +322,7 @@
     setText("pos-proposer", pos.proponente || "—");
     setText("pos-attempt", pos.intento ?? "—");
     setText("pos-votes-summary", `${num(pos.V)} / ${num(pos.A)}`);
-    setText("pos-threshold", pos.umbral ? "cumple 3V ≥ 2A" : "no cumple");
+    setText("pos-threshold", pos.estado === "INACTIVO" ? "—" : pos.umbral ? "cumple 3V ≥ 2A" : "no cumple");
     const warning = $("#pos-mode-warning");
     if (warning) warning.classList.toggle("hidden", cfg.modo === "pos");
 
@@ -373,7 +375,7 @@
     const start = $("#pos-start");
     if (start) start.disabled = cfg.modo !== "pos" || ["APUESTAS", "SORTEO", "CANDIDATO", "VOTACION"].includes(pos.estado);
 
-    if (cfg.modo === "pos" && pos.estado === "INACTIVO") ensureStakeInputs(s);
+    if (pos.estado === "INACTIVO" || pos.estado === "APUESTAS") ensureStakeInputs(s);
   }
 
   function ensureStakeInputs(s) {
@@ -748,7 +750,8 @@
         $$(".filter-btn").forEach((b) => b.classList.toggle("active", b === button));
         if (snapshot) {
           renderEvents(snapshot.eventos, $("#event-list"), 200, eventFilter);
-          setText("event-count", `${(snapshot.eventos || []).filter((e) => eventMatches(e.tipo, eventFilter)).length} eventos`);
+          const count = (snapshot.eventos || []).filter((e) => eventMatches(e.tipo, eventFilter)).length;
+          setText("event-count", `${count} ${count === 1 ? "evento" : "eventos"}`);
         }
       });
     });
@@ -768,7 +771,8 @@
       renderPos(s);
     } else if (page === "bitacora") {
       renderEvents(s.eventos, $("#event-list"), 200, eventFilter);
-      setText("event-count", `${(s.eventos || []).filter((e) => eventMatches(e.tipo, eventFilter)).length} eventos`);
+      const count = (s.eventos || []).filter((e) => eventMatches(e.tipo, eventFilter)).length;
+      setText("event-count", `${count} ${count === 1 ? "evento" : "eventos"}`);
     }
   }
 

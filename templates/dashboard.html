@@ -1,53 +1,134 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Estado de la red{% endblock %}
 {% block page %}dashboard{% endblock %}
-{% block eyebrow %}Vista general{% endblock %}
-{% block heading %}Dashboard de la simulación{% endblock %}
+{% block eyebrow %}ManifestaNet · simulación local{% endblock %}
+{% block heading %}Estado de la red{% endblock %}
+{% block step %}01{% endblock %}
 
 {% block content %}
-<div class="flex flex-wrap items-end justify-between gap-4">
-  <div>
-    <h1 class="page-title">Estado de la red</h1>
-    <p class="mt-1 max-w-2xl text-sm text-base-content/60">Una cadena en memoria, N nodos y dos consensos. Todo lo que ves se actualiza cada 400 ms.</p>
+<section class="flex flex-wrap items-end justify-between gap-5">
+  <div class="max-w-3xl">
+    <p class="eyebrow">Vista general</p>
+    <h1 class="page-title mt-3">Estado de la red</h1>
+    <p class="lede mt-4">Una cadena en memoria, {{ config.num_nodes }} nodos y dos formas de ponerse de acuerdo. Aquí empieza la demostración: configura, envía, mina y verifica.</p>
   </div>
-  <div class="flex flex-wrap gap-2">
-    <button id="mine-button" class="btn btn-primary btn-sm gap-2">Iniciar minado</button>
-    <a href="{{ url_for('pos') }}" class="btn btn-outline btn-sm">Ir a PoS</a>
+  <div class="flex flex-wrap items-center gap-2">
+    <button id="mine-button" class="btn btn-primary gap-2">Iniciar minado <span aria-hidden="true">→</span></button>
+    <a href="{{ url_for('red') }}" class="btn btn-outline border-base-300 gap-2">Ver nodos</a>
   </div>
-</div>
-
-<section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Métricas">
-  <div class="metric-card"><p class="eyebrow">Altura</p><p id="metric-height" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">bloques confirmados</p></div>
-  <div class="metric-card"><p class="eyebrow">Nodos</p><p id="metric-nodes" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">N configurable</p></div>
-  <div class="metric-card"><p class="eyebrow">Mempool</p><p id="metric-mempool" class="metric-value">0</p><p class="mt-1 text-[11px] text-base-content/45">transacciones pendientes</p></div>
-  <div class="metric-card"><p class="eyebrow">Consenso</p><p id="metric-mode" class="metric-value uppercase">pow</p><p class="mt-1 text-[11px] text-base-content/45">PoW o PoS</p></div>
-  <div class="metric-card"><p class="eyebrow">Cadena</p><p id="metric-valid" class="metric-value text-success">válida</p><p id="metric-motivo" class="mt-1 truncate text-[11px] text-base-content/45">sin alteraciones</p></div>
 </section>
 
-<div class="mt-6 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+<section class="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/[0.05] px-4 py-3 text-[12px] text-base-content/70" aria-label="Demo sugerida">
+  <span class="badge badge-primary badge-sm">Demo sugerida</span>
+  <p>Configura <strong>N = 10</strong>, dificultad <strong>3</strong> y modo <strong>PoW</strong>. Envía <strong>10</strong> de N0 a N1, mina y abre Cadena para ver el bloque.</p>
+</section>
+
+<section class="route-strip mt-4" aria-label="Ruta de la demostración">
+  <div class="route-step is-active">
+    <span class="route-num">01</span>
+    <div><strong>Configura</strong><span>N, dificultad y consenso.</span></div>
+  </div>
+  <div class="route-step">
+    <span class="route-num">02</span>
+    <div><strong>Envía</strong><span>Una moneda o una declaración.</span></div>
+  </div>
+  <div class="route-step">
+    <span class="route-num">03</span>
+    <div><strong>Mina</strong><span>Los nodos compiten por el nonce.</span></div>
+  </div>
+  <a class="route-step transition hover:border-primary/40" href="{{ url_for('cadena') }}">
+    <span class="route-num">04</span>
+    <div><strong>Verifica</strong><span>Hash, Merkle y firmas.</span></div>
+  </a>
+</section>
+
+<section class="concept-card mt-4">
+  <div class="concept-head">
+    <div>
+      <p class="concept-kicker">Concepto · 01</p>
+      <h2 class="mt-1 text-base font-semibold">Qué estás viendo</h2>
+    </div>
+    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">actualización cada 400 ms</span>
+  </div>
+  <dl class="concept-grid">
+    <div class="concept-item">
+      <dt>Qué es</dt>
+      <dd>Una cadena de bloques es un libro replicado: cada nodo guarda la misma secuencia y cada bloque sella al anterior con un hash.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>Para qué sirve</dt>
+      <dd>En ManifestaNet deja una huella verificable de una declaración sin publicar su contenido ni los datos personales.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>En el código</dt>
+      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque</code><br><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion.snapshot()</code></dd>
+    </div>
+    <div class="concept-item">
+      <dt>Se conecta con</dt>
+      <dd>Configuración → transacción → mempool → bloque → cadena → recompensa. Cada paso tiene su propia página.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="metric-strip mt-4" aria-label="Métricas de la red">
+  <div class="metric-cell">
+    <p class="eyebrow">Altura</p>
+    <p id="metric-height" class="metric-value">0</p>
+    <p class="metric-note">bloques confirmados</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Nodos</p>
+    <p id="metric-nodes" class="metric-value">0</p>
+    <p class="metric-note">copias de la cadena</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Mempool</p>
+    <p id="metric-mempool" class="metric-value">0</p>
+    <p class="metric-note">transacciones pendientes</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Consenso</p>
+    <p id="metric-mode" class="metric-value uppercase">pow</p>
+    <p class="metric-note">mecanismo activo</p>
+  </div>
+  <div class="metric-cell">
+    <p class="eyebrow">Integridad</p>
+    <p id="metric-valid" class="metric-value text-success">sí</p>
+    <p id="metric-motivo" class="metric-note">cadena íntegra</p>
+  </div>
+</section>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-[1.15fr_1fr]">
   <section class="panel" aria-labelledby="race-title">
     <div class="panel-header">
       <div>
-        <h2 id="race-title" class="panel-title">Carrera PoW</h2>
-        <p class="mt-1 text-xs text-base-content/50">Nonces disjuntos: el nodo i prueba i, i+N, i+2N…</p>
+        <p class="panel-title">Carrera PoW</p>
+        <h2 id="race-title" class="mt-1 text-base font-semibold">Quién encuentra el nonce</h2>
       </div>
       <div class="flex items-center gap-2">
         <span id="race-state" class="badge badge-ghost badge-sm">en espera</span>
-        <span id="race-attempts" class="mono text-[11px] text-base-content/45">0 intentos</span>
+        <span id="race-attempts" class="font-mono text-[10px] text-base-content/40">0 intentos</span>
       </div>
     </div>
-    <div id="race-list" class="space-y-3 p-5">
-      <p class="text-sm text-base-content/50">Inicia una ronda para ver la competencia.</p>
+    <div class="p-5">
+      <div class="race-snapshot">
+        <div><p class="eyebrow">Reparto</p><p class="mt-1 text-[11px]">Nodo i prueba i, i+N, i+2N…</p></div>
+        <div><p class="eyebrow">Desempate</p><p class="mt-1 text-[11px]">Gana el hash menor.</p></div>
+        <div><p class="eyebrow">Parada</p><p class="mt-1 text-[11px]">El primer ganador detiene el resto.</p></div>
+      </div>
+      <p class="mt-4 text-[13px] leading-relaxed text-base-content/60">Los {{ config.num_nodes }} nodos comparten la mempool, pero no el mismo espacio de nonces. Cuando uno encuentra un hash con la dificultad pedida, difunde el bloque y los demás hilos se detienen.</p>
+      <a href="{{ url_for('red') }}" class="panel-link mt-4">Abrir la carrera completa <span aria-hidden="true">→</span></a>
     </div>
-    <div class="border-t border-base-300 px-5 py-3 text-[11px] text-base-content/45">
-      Desempate: gana el hash lexicográficamente menor. Al primer ganador se detienen todos los hilos.
-    </div>
+    <div class="border-t border-base-300 px-5 py-3 text-[10px] text-base-content/40">Dificultad actual: {{ config.dificultad }} ceros hexadecimales · modo {{ config.modo|upper }}</div>
   </section>
 
-  <section class="panel">
+  <section class="panel" aria-labelledby="tx-title">
     <div class="panel-header">
-      <h2 class="panel-title">Enviar transacción</h2>
-      <a href="{{ url_for('red') }}" class="text-xs font-medium text-primary hover:underline">Ver nodos</a>
+      <div>
+        <p class="panel-title">Entrada a la cadena</p>
+        <h2 id="tx-title" class="mt-1 text-base font-semibold">Enviar una transacción</h2>
+      </div>
+      <a href="{{ url_for('pos') }}" class="panel-link">Ronda PoS <span aria-hidden="true">→</span></a>
     </div>
     <div class="p-5">
       {% include "_tx_form.html" %}
@@ -55,28 +136,42 @@
   </section>
 </div>
 
-<div class="mt-6 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
-  <section class="panel" aria-labelledby="recent-blocks-title">
+<div class="mt-4 grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+  <section class="panel" aria-labelledby="blocks-title">
     <div class="panel-header">
-      <h2 id="recent-blocks-title" class="panel-title">Últimos bloques</h2>
-      <a href="{{ url_for('cadena') }}" class="text-xs font-medium text-primary hover:underline">Cadena completa</a>
+      <div>
+        <p class="panel-title">Cadena</p>
+        <h2 id="blocks-title" class="mt-1 text-base font-semibold">Últimos bloques</h2>
+      </div>
+      <a href="{{ url_for('cadena') }}" class="panel-link">Ver cadena completa <span aria-hidden="true">→</span></a>
     </div>
     <div class="overflow-x-auto">
-      <table class="table table-compact table-sm">
-        <thead><tr><th>Altura</th><th>Hash</th><th>Minero</th><th>Tx</th><th>Consenso</th></tr></thead>
-        <tbody id="recent-blocks-body"><tr><td colspan="5" class="text-center text-base-content/45">Sin bloques todavía.</td></tr></tbody>
+      <table class="table table-sm table-compact">
+        <thead><tr><th>Altura</th><th>Hash</th><th>Transacciones</th><th>Minero</th><th>Estado</th></tr></thead>
+        <tbody id="recent-blocks-body"><tr><td colspan="5" class="empty-state">Cargando bloques…</td></tr></tbody>
       </table>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="recent-events-title">
+  <section class="panel" aria-labelledby="events-title">
     <div class="panel-header">
-      <h2 id="recent-events-title" class="panel-title">Bitácora reciente</h2>
-      <a href="{{ url_for('bitacora') }}" class="text-xs font-medium text-primary hover:underline">Ver todo</a>
+      <div>
+        <p class="panel-title">Actividad</p>
+        <h2 id="events-title" class="mt-1 text-base font-semibold">Lo que acaba de pasar</h2>
+      </div>
+      <a href="{{ url_for('bitacora') }}" class="panel-link">Abrir bitácora <span aria-hidden="true">→</span></a>
     </div>
-    <div id="recent-events" class="max-h-[360px] overflow-auto px-5 py-2">
-      <p class="py-6 text-center text-sm text-base-content/45">Los eventos aparecerán aquí.</p>
+    <div id="recent-events" class="px-5 py-2">
+      <p class="empty-state">Sin eventos todavía.</p>
     </div>
   </section>
 </div>
+
+{% endblock %}
+
+{% block page_nav %}
+<nav class="page-nav" aria-label="Navegación entre pasos">
+  <span class="text-[11px] text-base-content/35">Paso 01 de 06 · Vista general</span>
+  <a class="page-nav-link" href="{{ url_for('red') }}">Paso 02 · Red y nodos <span aria-hidden="true">→</span></a>
+</nav>
 {% endblock %}
