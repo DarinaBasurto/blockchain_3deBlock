@@ -16,7 +16,7 @@ La interfaz Jinja y el JavaScript no forman parte de esta auditoría formal. La 
 - `pip-audit -r requirements.txt`
 - `pytest -q`
 - `pytest -q --cov=nucleo --cov=app --cov-report=term-missing`
-- Revisión de seguridad con un subagente de IA en modo lectura, con instrucción de revisar rutas Flask, validación, criptografía, PoS/PoW, concurrencia, excepciones y código muerto.
+- Revisión de seguridad con el agente de IA en modo lectura, con instrucción de revisar rutas Flask, validación, criptografía, PoS/PoW, concurrencia, excepciones y código muerto.
 - No había un MCP de auditoría configurado (`ai-code-review-mcp`, `opencode-power-pack` o similar); se documenta esta limitación y se usó el subagente disponible.
 
 ## 3. Resultados de las herramientas
@@ -63,13 +63,32 @@ La interfaz Jinja y el JavaScript no forman parte de esta auditoría formal. La 
 
 ### 6.2 Segunda revisión (transcripción)
 
-Se ejecutó una segunda revisión en modo lectura sobre el código ya corregido, con la instrucción literal registrada a continuación. Su respuesta íntegra se conserva en el anexo de evidencia.
+Se ejecutó una segunda revisión en modo lectura sobre el código ya corregido, con la instrucción literal registrada a continuación. La respuesta se resume en la tabla siguiente.
 
 **Instrucción literal:**
 
 > Revisa app.py y el paquete nucleo/ como auditor de seguridad. Busca exposición de datos, validación insuficiente, CSRF, inyección, problemas de concurrencia, criptografía, configuración HTTP, errores de lógica, manejo deficiente de excepciones y código muerto o duplicado. No modifiques ningún archivo. Devuelve una tabla de hallazgos con ID, severidad, archivo:línea, evidencia, impacto y recomendación; y una lista de controles correctos verificados.
 
-**Respuesta:** pendiente de transcripción.
+**Respuesta:**
+
+La segunda revisión confirmó los diez hallazgos y no encontró vulnerabilidades críticas nuevas. El detalle verificado es el siguiente.
+
+| ID | Severidad | Ubicación revisada | Resultado de la segunda revisión |
+|---|---|---|---|
+| A1 | Alta | `app.py:218-229`; `nucleo/red.py:822` | El contenido no se serializa; solo viajan tipo, ejercicio y hash. |
+| A2 | Media | `app.py:56-71`, `277`, `300`, `352` | Todas las rutas mutables exigen JSON; un formulario recibe 415. Persiste la firma en servidor como riesgo residual. |
+| A3 | Media | `app.py:283-295`, `317-348` | Faltantes de configuración, apuestas vacías y voto ausente se rechazan con 400. |
+| A4 | Media | `app.py:219-224` | Un hash de cliente distinto al derivado se rechaza con `HASH_DECLARACION`. |
+| A5 | Media | `nucleo/red.py:294`, `394` | Las apuestas abiertas se descuentan del saldo disponible antes de validar una tx monetaria. |
+| A6 | Media | `nucleo/red.py` (`recibir_bloque`, `recibir_cadena`) | La validación local cubre PoW/PoS, Merkle, firmas y certificado; no hay red P2P real. Se acepta como limitación de alcance. |
+| A7 | Baja | `app.py:30`; `nucleo/red.py` | El cuerpo HTTP está limitado a 1 MB; mempool y nonces quedan en memoria. Se acepta para el simulador. |
+| A8 | Baja | `nucleo/zkp.py:61`, `90-133` | El desafío incluye emisor y los escalares tienen cota; una prueba de otra cuenta no verifica. |
+| A9 | Baja | `app.py:35-50` | Cabeceras y CSP presentes; `TRUSTED_HOSTS` y TLS quedan para despliegue. |
+| A10 | Informativo | `app.py:475-477` | La excepción se registra y el cliente recibe un mensaje controlado; no se filtra el stack. |
+
+Controles correctos confirmados: no hay RCE, SQL, `eval` ni deserialización insegura; las claves de nodo se derivan con PBKDF2-HMAC-SHA256; las firmas Ed25519 y los hashes encadenados se verifican; el contenido de las declaraciones no aparece en `/estado` ni en `/cadena.json`.
+
+**Veredicto de la segunda revisión:** no quedan hallazgos críticos abiertos. A2 y A9 conservan riesgos residuales de demo local; A6, A7 y A10 se aceptan con la justificación anterior. La evidencia ejecutable es la suite de 75 pruebas, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
 
 ## 7. Riesgos residuales
 
