@@ -103,7 +103,7 @@
     @apply grid gap-0.5 border-l border-base-300 pl-2.5;
   }
   .code-stack code {
-    @apply font-mono text-[11px] leading-snug text-primary;
+    @apply font-mono text-[12px] leading-snug text-primary;
   }
   .code-stack span {
     @apply text-[12px] leading-snug text-base-content/60;
@@ -121,7 +121,7 @@
     @apply overflow-hidden rounded-lg border border-base-300 bg-base-200/40;
   }
   .proof-details summary {
-    @apply cursor-pointer list-none px-3 py-2 text-[11px] font-medium text-base-content/55;
+    @apply cursor-pointer list-none px-3 py-2 text-[12px] font-medium text-base-content/55;
   }
   .proof-details .code-block {
     @apply m-0 max-h-80 rounded-none border-t border-base-300;
@@ -145,7 +145,7 @@
     @apply block text-[12px] font-semibold;
   }
   .route-step span:last-child {
-    @apply mt-0.5 block text-[11px] leading-snug text-base-content/50;
+    @apply mt-0.5 block text-[12px] leading-snug text-base-content/50;
   }
   .metric-strip {
     @apply grid overflow-hidden rounded-xl border border-base-300 bg-base-100 sm:grid-cols-2 xl:grid-cols-5;
@@ -160,7 +160,7 @@
     @apply mt-2 text-2xl font-semibold tracking-tight;
   }
   .metric-note {
-    @apply mt-1 text-[11px] text-base-content/40;
+    @apply mt-1 text-[12px] text-base-content/40;
   }
   .panel {
     @apply min-w-0 rounded-xl border border-base-300 bg-base-100;
@@ -169,19 +169,19 @@
     @apply flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-5 py-4;
   }
   .panel-title {
-    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-base-content/60;
+    @apply text-[12px] font-semibold uppercase tracking-[0.16em] text-base-content/60;
   }
   .panel-link {
-    @apply inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline;
+    @apply inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline;
   }
   .mono {
     @apply font-mono text-xs;
   }
   .hash {
-    @apply font-mono text-[11px] text-base-content/50;
+    @apply font-mono text-[12px] text-base-content/50;
   }
   .code-inline {
-    @apply rounded bg-base-200 px-1.5 py-0.5 font-mono text-[11px] text-base-content/70;
+    @apply rounded bg-base-200 px-1.5 py-0.5 font-mono text-[12px] text-base-content/70;
   }
   .race-track {
     @apply h-2 w-full overflow-hidden rounded-full bg-base-300;
@@ -247,10 +247,10 @@
     @apply border-error/30 bg-error/10 text-error;
   }
   .code-block {
-    @apply max-h-72 overflow-auto rounded-xl bg-neutral p-4 font-mono text-[11px] leading-relaxed text-neutral-content;
+    @apply max-h-72 overflow-auto rounded-xl bg-neutral p-4 font-mono text-[12px] leading-relaxed text-neutral-content;
   }
   .filter-btn {
-    @apply rounded-full border border-base-300 px-3 py-1.5 text-[11px] font-medium text-base-content/55 transition hover:border-primary/40 hover:text-primary;
+    @apply rounded-full border border-base-300 px-3 py-1.5 text-[12px] font-medium text-base-content/55 transition hover:border-primary/40 hover:text-primary;
   }
   .filter-btn.active {
     @apply border-primary bg-primary text-primary-content;

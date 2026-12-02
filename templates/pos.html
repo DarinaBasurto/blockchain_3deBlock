@@ -113,7 +113,7 @@
           <button id="pos-start" class="btn btn-primary btn-sm">Iniciar ronda PoS</button>
           <button id="pos-reset" class="btn btn-ghost btn-sm">Limpiar</button>
         </div>
-        <p class="mt-3 text-[11px] leading-relaxed text-base-content/45">El sorteo usa <code class="code-inline">SHA256(semilla | prev_hash | número | intento)</code>. La semilla y el hash anterior hacen el resultado reproducible.</p>
+        <p class="mt-3 text-[12px] leading-relaxed text-base-content/45">El sorteo usa <code class="code-inline">SHA256(semilla | prev_hash | número | intento)</code>. La semilla y el hash anterior hacen el resultado reproducible.</p>
       </div>
     </section>
 
@@ -145,7 +145,7 @@
           <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Votos emitidos</p><div id="pos-votes" class="mt-2 space-y-1 text-xs"></div></div>
           <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Apuestas</p><div id="pos-stakes-list" class="mt-2 space-y-1 text-xs"></div></div>
         </div>
-        <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">La ronda se acepta cuando <strong>3V ≥ 2A</strong>: el peso a favor alcanza dos tercios del total. Los votos se firman, no solo se cuentan.</p>
+        <p class="mt-4 text-[12px] leading-relaxed text-base-content/45">La ronda se acepta cuando <strong>3V ≥ 2A</strong>: el peso a favor alcanza dos tercios del total. Los votos se firman, no solo se cuentan.</p>
       </div>
     </section>
   </div>
@@ -161,10 +161,10 @@
     <div class="grid gap-4 p-5 lg:grid-cols-[1fr_1.2fr]">
       <div>
         <p class="eyebrow">Historial de estados</p>
-        <div id="pos-history" class="mt-2 flex flex-wrap gap-1 text-[11px]"></div>
+        <div id="pos-history" class="mt-2 flex flex-wrap gap-1 text-[12px]"></div>
         <p class="eyebrow mt-5">Resultado</p>
         <p id="pos-cert-status" class="mt-2 text-sm text-base-content/60">Aún no hay certificado.</p>
-        <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">El certificado incluye proponente, stakes, votos, V, A y firmas. Se puede verificar sin depender del estado en memoria.</p>
+        <p class="mt-4 text-[12px] leading-relaxed text-base-content/45">El certificado incluye proponente, stakes, votos, V, A y firmas. Se puede verificar sin depender del estado en memoria.</p>
       </div>
       <details class="proof-details">
         <summary>Ver pos_proof completo</summary>
@@ -231,7 +231,7 @@
       </div>
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <button id="poa-block" class="btn btn-primary btn-sm">Proponer y firmar bloque PoA</button>
-        <span class="text-[11px] text-base-content/45">El turno rota: N0 → N1 → N2 → N0.</span>
+        <span class="text-[12px] text-base-content/45">El turno rota: N0 → N1 → N2 → N0.</span>
       </div>
       <div id="poa-result" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
       <details class="proof-details mt-5">

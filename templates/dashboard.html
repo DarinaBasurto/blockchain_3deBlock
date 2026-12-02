@@ -119,9 +119,9 @@
     </div>
     <div class="p-5">
       <div class="race-snapshot">
-        <div><p class="eyebrow">Reparto</p><p class="mt-1 text-[11px]">Nodo i prueba i, i+N, i+2N…</p></div>
-        <div><p class="eyebrow">Desempate</p><p class="mt-1 text-[11px]">Gana el hash menor.</p></div>
-        <div><p class="eyebrow">Parada</p><p class="mt-1 text-[11px]">El primer ganador detiene el resto.</p></div>
+        <div><p class="eyebrow">Reparto</p><p class="mt-1 text-[12px]">Nodo i prueba i, i+N, i+2N…</p></div>
+        <div><p class="eyebrow">Desempate</p><p class="mt-1 text-[12px]">Gana el hash menor.</p></div>
+        <div><p class="eyebrow">Parada</p><p class="mt-1 text-[12px]">El primer ganador detiene el resto.</p></div>
       </div>
       <p class="mt-4 text-[13px] leading-relaxed text-base-content/60">Los {{ config.num_nodes }} nodos comparten la mempool, pero no el mismo espacio de nonces. Cuando uno encuentra un hash con la dificultad pedida, difunde el bloque y los demás hilos se detienen.</p>
       <a href="{{ url_for('red') }}" class="panel-link mt-4">Abrir la carrera completa <span aria-hidden="true">→</span></a>
@@ -178,7 +178,7 @@
 
 {% block page_nav %}
 <nav class="page-nav" aria-label="Navegación entre pasos">
-  <span class="text-[11px] text-base-content/35">Paso 01 de 06 · Vista general</span>
+  <span class="text-[12px] text-base-content/35">Paso 01 de 06 · Vista general</span>
   <a class="page-nav-link" href="{{ url_for('red') }}">Paso 02 · Red y nodos <span aria-hidden="true">→</span></a>
 </nav>
 {% endblock %}

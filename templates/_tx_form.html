@@ -1,5 +1,5 @@
 <form id="tx-form" class="space-y-4" novalidate>
-  <p class="text-[11px] leading-relaxed text-base-content/50">La firma Ed25519 la genera el nodo emisor. Una declaración no mueve saldo: solo deja su hash en la cadena.</p>
+  <p class="text-[12px] leading-relaxed text-base-content/50">La firma Ed25519 la genera el nodo emisor. Una declaración no mueve saldo: solo deja su hash en la cadena.</p>
 
   <div class="grid gap-3 sm:grid-cols-2">
     <label class="form-control">
@@ -49,7 +49,7 @@
     </label>
     <label class="form-control">
       <span class="label-text text-xs">Prueba ZKP opcional (JSON)</span>
-      <textarea id="tx-zkp" name="zkp" rows="2" class="textarea textarea-bordered textarea-sm font-mono text-[11px]" placeholder='{"Y":"...","R":"...","s":"...","message_hash":"..."}'></textarea>
+      <textarea id="tx-zkp" name="zkp" rows="2" class="textarea textarea-bordered textarea-sm font-mono text-[12px]" placeholder='{"Y":"...","R":"...","s":"...","message_hash":"..."}'></textarea>
       <span class="label-text-alt mt-1 text-base-content/45">Genérala en la página ZKP y pégala aquí para una declaración con prueba on-chain.</span>
     </label>
   </div>
@@ -57,7 +57,7 @@
   <div id="tx-result" class="hidden rounded-xl border px-3 py-2 text-xs" role="status" aria-live="polite"></div>
 
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <span class="text-[11px] text-base-content/45">El servidor firma con la wallet del emisor si no envías firma.</span>
+    <span class="text-[12px] text-base-content/45">El servidor firma con la wallet del emisor si no envías firma.</span>
     <button type="submit" class="btn btn-primary btn-sm">Enviar transacción</button>
   </div>
 </form>

@@ -233,7 +233,7 @@
             <div><p class="font-semibold">${esc(node.id)}</p><p class="hash mt-0.5">${esc(short(node.direccion, 18))}</p></div>
             <span class="badge ${node.estado === "ganador" ? "badge-success" : node.estado === "minando" ? "badge-warning" : "badge-ghost"} badge-sm">${esc(node.estado || "inactivo")}</span>
           </div>
-          <dl class="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+          <dl class="mt-3 grid grid-cols-2 gap-2 text-[12px]">
             <div><dt class="text-base-content/45">Altura</dt><dd class="mono">${node.altura ?? 0}</dd></div>
             <div><dt class="text-base-content/45">Mempool</dt><dd class="mono">${node.mempool ?? 0}</dd></div>
             <div><dt class="text-base-content/45">Disponible</dt><dd class="mono">${num(node.disponible)}</dd></div>
@@ -324,7 +324,7 @@
             ${event.nodo ? `<span class="badge badge-ghost badge-xs">${esc(event.nodo)}</span>` : ""}
             ${event.altura != null ? `<span class="badge badge-outline badge-xs">#${event.altura}</span>` : ""}
           </div>
-          <p class="mt-1 text-[11px] text-base-content/50">${esc(event.tipo)}${event.datos && Object.keys(event.datos).length ? ` · ${esc(short(JSON.stringify(event.datos), 100))}` : ""}</p>
+          <p class="mt-1 text-[12px] text-base-content/50">${esc(event.tipo)}${event.datos && Object.keys(event.datos).length ? ` · ${esc(short(JSON.stringify(event.datos), 100))}` : ""}</p>
         </div>
       </div>`).join("");
   }
@@ -457,7 +457,7 @@
       <label class="flex items-center gap-3 rounded-xl border border-base-300 p-2.5">
         <span class="w-8 font-mono text-xs font-semibold">${esc(node.id)}</span>
         <input id="pos-stake-${esc(node.id)}" data-node="${esc(node.id)}" type="number" min="0" step="0.01" value="${previous[node.id] ?? (["N0", "N1", "N2"].includes(node.id) ? "100" : "0")}" class="input input-bordered input-sm w-32" aria-label="Apuesta de ${esc(node.id)}">
-        <span class="ml-auto text-[11px] text-base-content/45">disp. ${num(node.disponible)}</span>
+        <span class="ml-auto text-[12px] text-base-content/45">disp. ${num(node.disponible)}</span>
       </label>`).join("");
   }
 
@@ -492,11 +492,11 @@
               <span class="badge badge-primary badge-sm">#${c.altura}</span>
               <span class="hash">${esc(short(c.hash, 22))}</span>
               <span class="badge badge-outline badge-xs uppercase">${esc(c.consenso)}</span>
-              <span class="ml-auto text-[11px] text-base-content/45">${txs.length} tx · ${esc(c.minero ? short(c.minero, 10) : "—")}</span>
+              <span class="ml-auto text-[12px] text-base-content/45">${txs.length} tx · ${esc(c.minero ? short(c.minero, 10) : "—")}</span>
             </div>
           </summary>
           <div class="border-t border-base-300 p-4">
-            <dl class="grid gap-2 text-[11px] sm:grid-cols-2">
+            <dl class="grid gap-2 text-[12px] sm:grid-cols-2">
               <div><dt class="text-base-content/45">hash_anterior</dt><dd class="hash break-all">${esc(c.hash_anterior)}</dd></div>
               <div><dt class="text-base-content/45">merkle_root</dt><dd class="hash break-all">${esc(c.merkle_root)}</dd></div>
               <div><dt class="text-base-content/45">timestamp</dt><dd class="mono">${clock(c.timestamp)}</dd></div>
