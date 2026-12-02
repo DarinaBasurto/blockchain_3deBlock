@@ -37,7 +37,13 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion._evento()</code> añade a <code class="code-inline">self.eventos</code>; <code class="code-inline">snapshot()["eventos"]</code> corta los últimos 50; el JavaScript <code class="code-inline">renderEvents()</code> filtra por tipo.</dd>
+      <dd>
+        <ul class="code-stack">
+          <li><code>Simulacion._evento()</code><span>Añade el evento a <code>self.eventos</code>.</span></li>
+          <li><code>snapshot()["eventos"]</code><span>Devuelve los últimos 50.</span></li>
+          <li><code>renderEvents()</code><span>Filtra y pinta en el frontend.</span></li>
+        </ul>
+      </dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>

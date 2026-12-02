@@ -17,6 +17,7 @@
       if (t === "manifestaDark") document.documentElement.dataset.theme = "manifestaDark";
     })();
   </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="preload" href="{{ url_for('static', filename='fonts/Outfit-Variable.ttf') }}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>

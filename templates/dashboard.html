@@ -61,7 +61,14 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">app.py</code> · Flask sirve la vista y la API JSON; <code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion.snapshot()</code>; <code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque</code>, <code class="code-inline">Transaccion</code>; <code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">RondaMinado</code>.</dd>
+      <dd>
+        <ul class="code-stack">
+          <li><code>app.py</code><span>Flask sirve las vistas y la API JSON.</span></li>
+          <li><code>Simulacion.snapshot()</code><span>Arma altura, nodos, mempool, bloques y eventos.</span></li>
+          <li><code>Bloque</code> / <code>Transaccion</code><span>Definen el registro y su firma.</span></li>
+          <li><code>RondaMinado</code><span>Ejecuta la carrera PoW y la parada global.</span></li>
+        </ul>
+      </dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>

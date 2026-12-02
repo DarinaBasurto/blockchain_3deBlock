@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Consensos PoS y PoA{% endblock %}
 {% block page %}pos{% endblock %}
-{% block eyebrow %}Paso 03 · Prueba de participación y autoridad{% endblock %}
-{% block heading %}Consensos PoS y PoA{% endblock %}
+{% block eyebrow %}Paso 03 · Consensos{% endblock %}
+{% block heading %}Consensos PoS/PoA{% endblock %}
 {% block step %}03{% endblock %}
 
 {% block content %}
@@ -19,7 +19,7 @@
   </div>
 </section>
 
-<div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Tipo de consenso">
+<div class="consensus-tabs mt-5" role="tablist" aria-label="Tipo de consenso">
   <button class="filter-btn active" type="button" role="tab" data-consensus-tab="pos" aria-selected="true">PoS · apuestas y voto</button>
   <button class="filter-btn" type="button" role="tab" data-consensus-tab="poa" aria-selected="false">PoA · autoridades</button>
 </div>
@@ -48,7 +48,14 @@
       </div>
       <div class="concept-item">
         <dt>En el código</dt>
-        <dd><code class="code-inline">nucleo/pos.py</code> · <code class="code-inline">RondaPoS.apostar()</code>, <code class="code-inline">sortear()</code> con <code class="code-inline">hashlib.sha256</code>, <code class="code-inline">votar()</code>, <code class="code-inline">finalizar()</code>; <code class="code-inline">ProofOfStake.validar_bloque()</code>; las firmas las genera <code class="code-inline">cryptography</code> Ed25519 en <code class="code-inline">Wallet.firmar()</code>.</dd>
+        <dd>
+          <ul class="code-stack">
+            <li><code>RondaPoS.apostar()</code><span>Registra stakes y valida saldo disponible.</span></li>
+            <li><code>RondaPoS.sortear()</code><span>Usa <code>hashlib.sha256</code> sobre semilla, prev_hash, altura e intento.</span></li>
+            <li><code>Wallet.firmar()</code><span>Firma Ed25519 de <code>cryptography</code> para cada voto.</span></li>
+            <li><code>ProofOfStake.validar_bloque()</code><span>Verifica certificado, firmas y 3V ≥ 2A.</span></li>
+          </ul>
+        </dd>
       </div>
       <div class="concept-item">
         <dt>Se conecta con</dt>
@@ -159,10 +166,10 @@
         <p id="pos-cert-status" class="mt-2 text-sm text-base-content/60">Aún no hay certificado.</p>
         <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">El certificado incluye proponente, stakes, votos, V, A y firmas. Se puede verificar sin depender del estado en memoria.</p>
       </div>
-      <div>
-        <p class="eyebrow">pos_proof</p>
-        <pre id="pos-cert" class="code-block mt-2">—</pre>
-      </div>
+      <details class="proof-details">
+        <summary>Ver pos_proof completo</summary>
+        <pre id="pos-cert" class="code-block">—</pre>
+      </details>
     </div>
   </section>
 </div>
@@ -191,7 +198,14 @@
       </div>
       <div class="concept-item">
         <dt>En el código</dt>
-        <dd><code class="code-inline">nucleo/poa.py</code> · <code class="code-inline">ProofOfAuthority.validar_bloque()</code>, <code class="code-inline">proposer_de()</code>, <code class="code-inline">firmar_poa()</code>; la firma la produce <code class="code-inline">Wallet.firmar()</code> con Ed25519 de <code class="code-inline">cryptography</code>.</dd>
+        <dd>
+          <ul class="code-stack">
+            <li><code>ProofOfAuthority.validar_bloque()</code><span>Comprueba turno, firma, pre_hash y Merkle.</span></li>
+            <li><code>proposer_de()</code><span>Rota <code>(altura − 1) mod 3</code> entre N0, N1 y N2.</span></li>
+            <li><code>firmar_poa()</code><span>Firma <code>canonical_json</code> con <code>Wallet.firmar()</code> Ed25519.</span></li>
+            <li><code>poa_proof</code><span>Se guarda en la cabecera; el hash final lo incluye.</span></li>
+          </ul>
+        </dd>
       </div>
       <div class="concept-item">
         <dt>Se conecta con</dt>
@@ -220,10 +234,10 @@
         <span class="text-[11px] text-base-content/45">El turno rota: N0 → N1 → N2 → N0.</span>
       </div>
       <div id="poa-result" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
-      <div class="mt-5">
-        <p class="eyebrow">poa_proof</p>
-        <pre id="poa-cert" class="code-block mt-2">—</pre>
-      </div>
+      <details class="proof-details mt-5">
+        <summary>Ver poa_proof completo</summary>
+        <pre id="poa-cert" class="code-block">—</pre>
+      </details>
     </div>
   </section>
 

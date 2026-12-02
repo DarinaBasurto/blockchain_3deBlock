@@ -37,7 +37,14 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque.validar_estructura()</code>, <code class="code-inline">validar_cadena_detalle()</code>, <code class="code-inline">merkle_root()</code>; <code class="code-inline">nucleo/cripto.py</code> · <code class="code-inline">sha256_hex()</code>; firmas Ed25519 de <code class="code-inline">cryptography</code>.</dd>
+      <dd>
+        <ul class="code-stack">
+          <li><code>validar_cadena_detalle()</code><span>Verifica hash, enlace, Merkle y consenso.</span></li>
+          <li><code>merkle_root()</code><span>Resume los <code>tx_id</code> del bloque.</span></li>
+          <li><code>sha256_hex()</code><span>Hash canónico de la cabecera.</span></li>
+          <li><code>Ed25519</code><span><code>cryptography</code> verifica las firmas.</span></li>
+        </ul>
+      </dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>

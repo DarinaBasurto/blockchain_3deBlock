@@ -21,7 +21,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply min-h-screen bg-base-100 text-base-content antialiased;
+    @apply min-h-screen overflow-x-hidden bg-base-100 text-base-content antialiased;
     background-image:
       radial-gradient(circle at 12% 0%, rgb(15 118 110 / 0.06), transparent 32rem),
       radial-gradient(circle at 92% 8%, rgb(180 83 9 / 0.05), transparent 28rem);
@@ -33,7 +33,7 @@
 
 @layer components {
   .app-shell {
-    @apply min-h-screen lg:grid lg:grid-cols-[264px_1fr];
+    @apply min-h-screen overflow-x-clip lg:grid lg:grid-cols-[264px_1fr];
   }
   .sidebar {
     @apply flex flex-col border-r border-black/20 bg-neutral p-5 text-neutral-content lg:sticky lg:top-0 lg:h-screen;
@@ -93,7 +93,37 @@
     @apply text-[10px] font-semibold uppercase tracking-[0.18em] text-base-content/40;
   }
   .concept-item dd {
-    @apply mt-2 text-[13px] leading-relaxed text-base-content/75;
+    @apply mt-2 text-[14px] leading-relaxed text-base-content/75;
+  }
+  .code-stack {
+    @apply mt-1 space-y-2;
+  }
+  .code-stack li {
+    @apply grid gap-0.5 border-l border-base-300 pl-2.5;
+  }
+  .code-stack code {
+    @apply font-mono text-[11px] leading-snug text-primary;
+  }
+  .code-stack span {
+    @apply text-[12px] leading-snug text-base-content/60;
+  }
+  .consensus-tabs {
+    @apply inline-flex flex-wrap rounded-lg border border-base-300 bg-base-200/50 p-1;
+  }
+  .consensus-tabs .filter-btn {
+    @apply border-0 bg-transparent;
+  }
+  .consensus-tabs .filter-btn.active {
+    @apply bg-primary text-primary-content shadow-sm;
+  }
+  .proof-details {
+    @apply overflow-hidden rounded-lg border border-base-300 bg-base-200/40;
+  }
+  .proof-details summary {
+    @apply cursor-pointer list-none px-3 py-2 text-[11px] font-medium text-base-content/55;
+  }
+  .proof-details .code-block {
+    @apply m-0 max-h-80 rounded-none border-t border-base-300;
   }
   .route-strip {
     @apply grid gap-2 sm:grid-cols-2 xl:grid-cols-4;
@@ -132,7 +162,7 @@
     @apply mt-1 text-[11px] text-base-content/40;
   }
   .panel {
-    @apply rounded-xl border border-base-300 bg-base-100;
+    @apply min-w-0 rounded-xl border border-base-300 bg-base-100;
   }
   .panel-header {
     @apply flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-5 py-4;
@@ -177,7 +207,10 @@
     @apply bg-error;
   }
   .event-row {
-    @apply grid grid-cols-[auto_1fr] gap-3 border-b border-base-300/70 py-3 last:border-0;
+    @apply grid min-w-0 grid-cols-[auto_1fr] gap-3 border-b border-base-300/70 py-3 last:border-0;
+  }
+  .event-row p {
+    overflow-wrap: anywhere;
   }
   .event-icon {
     @apply mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-base-200 font-mono text-[10px] font-bold text-base-content/55;

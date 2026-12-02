@@ -37,7 +37,14 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Nodo.recibir_bloque()</code>, <code class="code-inline">Nodo.recibir_cadena()</code>, <code class="code-inline">Red.difundir_bloque()</code>; <code class="code-inline">copy.deepcopy</code> simula la difusión; <code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">compute_balances()</code>.</dd>
+      <dd>
+        <ul class="code-stack">
+          <li><code>Nodo.recibir_bloque()</code><span>Valida PoW, PoS o PoA y encadena.</span></li>
+          <li><code>Nodo.recibir_cadena()</code><span>Conserva la cadena más larga.</span></li>
+          <li><code>Red.difundir_bloque()</code><span>Difunde con <code>copy.deepcopy</code>.</span></li>
+          <li><code>compute_balances()</code><span>Calcula disponible y pendiente.</span></li>
+        </ul>
+      </dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>

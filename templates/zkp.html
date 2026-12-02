@@ -38,7 +38,14 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/zkp.py</code> · <code class="code-inline">py_ecc.secp256k1</code> (<code class="code-inline">G</code>, <code class="code-inline">multiply</code>, <code class="code-inline">add</code>), <code class="code-inline">secrets.randbelow()</code>, <code class="code-inline">hashlib.sha256</code>; <code class="code-inline">generar_prueba()</code> y <code class="code-inline">verificar_prueba()</code>; la prueba se guarda en <code class="code-inline">datos["zkp"]</code>.</dd>
+      <dd>
+        <ul class="code-stack">
+          <li><code>py_ecc.secp256k1</code><span>Usa <code>G</code>, <code>multiply</code> y <code>add</code>.</span></li>
+          <li><code>secrets.randbelow()</code><span>Genera <code>x</code> y <code>r</code> sin <code>random</code>.</span></li>
+          <li><code>generar_prueba()</code><span>Calcula <code>Y = xG</code>, <code>R = rG</code> y <code>s = r + cx</code>.</span></li>
+          <li><code>datos["zkp"]</code><span>La prueba viaja dentro de la transacción.</span></li>
+        </ul>
+      </dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>
@@ -90,9 +97,9 @@
       </div>
       <label class="form-control">
         <span class="label-text text-xs">Secreto (hex, 1..N-1)</span>
-        <div class="flex gap-2">
+        <div class="flex flex-col gap-2 sm:flex-row">
           <input id="zkp-secreto" class="input input-bordered input-sm min-w-0 flex-1 font-mono" placeholder="Genera uno aleatorio o pega el tuyo">
-          <button id="zkp-random" type="button" class="btn btn-outline btn-sm">Aleatorio</button>
+          <button id="zkp-random" type="button" class="btn btn-outline btn-sm w-full sm:w-auto">Aleatorio</button>
         </div>
         <span class="label-text-alt mt-1 text-base-content/45">En una aplicación real sería una llave custodiada; aquí es material didáctico.</span>
       </label>
