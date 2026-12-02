@@ -17,9 +17,11 @@ from .bloque import (
     REGISTRO,
     Transaccion,
     crear_genesis,
+    merkle_root,
     validar_cadena_detalle,
 )
 from .cripto import Wallet, canonical_json, passphrase_de_entorno, wallet_desde_passphrase
+from .poa import ProofOfAuthority, autoridades_de, firmar_poa, proposer_de
 from .pos import RondaPoS, Validator
 from .pow import (
     MADUREZ_POR_DEFECTO,
@@ -81,12 +83,18 @@ class Nodo:
             ok, motivo = ProofOfWork(bloque.cabecera.dificultad).validar_bloque(
                 bloque, self.cadena[-1]
             )
-        else:
+        elif bloque.cabecera.consenso == "pos":
             from .pos import ProofOfStake
 
             ok, motivo = ProofOfStake().validar_bloque(
                 bloque, self.cadena[-1], validadores or {}
             )
+        elif bloque.cabecera.consenso == "poa":
+            ok, motivo = ProofOfAuthority().validar_bloque(
+                bloque, self.cadena[-1], validadores or {}
+            )
+        else:
+            ok, motivo = False, "Consenso desconocido"
         if not ok:
             return False, motivo
         self.cadena.append(bloque)
@@ -199,8 +207,8 @@ class Simulacion:
                 "CONFIG_INVALIDA",
                 f"dificultad debe estar entre {limite[0]} y {limite[1]}",
             )
-        if modo not in {"pow", "pos"}:
-            raise ErrorSimulacion("CONFIG_INVALIDA", "modo debe ser pow o pos")
+        if modo not in {"pow", "pos", "poa"}:
+            raise ErrorSimulacion("CONFIG_INVALIDA", "modo debe ser pow, pos o poa")
         if not isinstance(semilla, str) or len(semilla) > 64:
             raise ErrorSimulacion("CONFIG_INVALIDA", "semilla inválida")
 
@@ -247,6 +255,16 @@ class Simulacion:
             "altura": None,
         }
         self.pos: RondaPoS | None = None
+        self.autoridades = autoridades_de(self.validadores)
+        self.poa: dict[str, Any] = {
+            "estado": "INACTIVO",
+            "proponente": None,
+            "altura": None,
+            "autoridades": list(self.autoridades),
+            "firmas": [],
+            "certificado": None,
+            "error": None,
+        }
         self.cadena_valida = True
         self.motivo_invalidez: str | None = None
         self._hilo_minado = None
@@ -319,6 +337,7 @@ class Simulacion:
             if self.config["modo"] == "pow"
             else None,
             validadores=self._validadores_map(),
+            autoridades=self.autoridades,
         )
 
     def resolver_emisor(self, valor: str) -> str | None:
@@ -554,6 +573,84 @@ class Simulacion:
                 self._ronda_pow = None
                 self._hilo_minado = None
 
+    # ------------------------------------------------------------------
+    # PoA
+    # ------------------------------------------------------------------
+    def proponer_bloque_poa(self) -> dict[str, Any]:
+        """Crea, firma y difunde el siguiente bloque con la autoridad de turno."""
+        with self._lock:
+            if self.config["modo"] != "poa":
+                raise ErrorSimulacion("MODO_INVALIDO", "El modo actual no es PoA", 409)
+            if self.mineria.get("activa"):
+                raise ErrorSimulacion("MINERIA_ACTIVA", "Hay una ronda PoW activa", 409)
+            if self._pos_activa():
+                raise ErrorSimulacion("POS_ACTIVA", "Hay una ronda PoS activa", 409)
+            punta = self.nodos[0].cadena[-1]
+            altura = punta.cabecera.altura + 1
+            proposer = proposer_de(altura, self.autoridades)
+            wallet = self.wallets[proposer]
+            txs_por_id: dict[str, Transaccion] = {}
+            for nodo in self.nodos:
+                for tx in nodo.mempool:
+                    txs_por_id[tx.tx_id] = tx
+            txs = list(txs_por_id.values())
+            cabecera = CabeceraBloque(
+                version=1,
+                altura=altura,
+                hash_anterior=punta.cabecera.hash,
+                merkle_root=merkle_root([tx.tx_id for tx in txs]),
+                timestamp=time.time(),
+                dificultad=0,
+                nonce=0,
+                minero=wallet.direccion,
+                recompensa=self.config["recompensa"],
+                consenso="poa",
+                pos_proof=None,
+                poa_proof=None,
+            )
+            bloque = Bloque(cabecera, txs)
+            pre_hash = cabecera.calcular_pre_hash()
+            cabecera.poa_proof = firmar_poa(
+                wallet, proposer, altura, pre_hash, self.autoridades
+            )
+            cabecera.hash = cabecera.calcular_hash()
+            ok, motivo = ProofOfAuthority(self.autoridades).validar_bloque(
+                bloque, punta, self._validadores_map()
+            )
+            if not ok:
+                self.poa.update(
+                    {
+                        "estado": "RECHAZADO",
+                        "proponente": proposer,
+                        "altura": altura,
+                        "firmas": [],
+                        "certificado": None,
+                        "error": motivo,
+                    }
+                )
+                raise ErrorSimulacion("POA_INVALIDA", motivo or "Bloque PoA inválido", 409)
+            self.red.difundir_bloque(bloque, validadores=self._validadores_map())
+            self._registrar_bloque(bloque, "poa", proposer, 0)
+            self.poa.update(
+                {
+                    "estado": "ACEPTADO",
+                    "proponente": proposer,
+                    "altura": altura,
+                    "autoridades": list(self.autoridades),
+                    "firmas": [proposer],
+                    "certificado": dict(cabecera.poa_proof),
+                    "error": None,
+                }
+            )
+            self._evento(
+                "poa_block",
+                f"{proposer} propuso y firmó el bloque {altura}",
+                nodo=proposer,
+                altura=altura,
+                datos={"hash": cabecera.hash, "consenso": "poa"},
+            )
+            return {"bloque": bloque.to_dict(), "poa": dict(self.poa)}
+
     def _registrar_bloque(
         self,
         bloque: Bloque,
@@ -564,7 +661,7 @@ class Simulacion:
         self._actualizar_validez()
         self._evento(
             "block",
-            f"Bloque {bloque.cabecera.altura} aceptado por {ganador or 'PoS'}",
+            f"Bloque {bloque.cabecera.altura} aceptado por {ganador or consenso.upper()}",
             nodo=ganador,
             altura=bloque.cabecera.altura,
             datos={"hash": bloque.cabecera.hash, "consenso": consenso},
@@ -850,6 +947,7 @@ class Simulacion:
                 "motivo_invalidez": self.motivo_invalidez,
                 "mempool": len(self.nodos[0].mempool),
                 "mineria": dict(self.mineria),
+                "poa": dict(self.poa),
                 "nodos": nodos,
                 "bloques": [
                     b.to_dict() for b in cadena[-MAX_BLOQUES_SNAPSHOT:]
@@ -884,4 +982,7 @@ class Simulacion:
                 "motivo": motivo,
                 "bloques": [b.to_dict() for b in self.nodos[0].cadena],
                 "validadores": self._validadores_map(),
+                "autoridades": list(self.autoridades)
+                if self.config["modo"] == "poa"
+                else [],
             }

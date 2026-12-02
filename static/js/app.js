@@ -9,6 +9,8 @@
   let refreshing = false;
   let chainTimer = null;
   let eventFilter = "all";
+  let consensusTab = null;
+  let lastConsensusMode = null;
 
   const esc = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -152,11 +154,21 @@
     }
 
     if (s.mineria?.activa) setStatus("Minando PoW", "mining");
+    else if (cfg.modo === "poa") setStatus("PoA · listo", "ok");
     else if (s.pos && ["APUESTAS", "SORTEO", "CANDIDATO", "VOTACION"].includes(s.pos.estado)) setStatus(`PoS · ${s.pos.estado}`, "mining");
     else setStatus("Listo", "ok");
 
     const modeWarning = $("#pos-mode-warning");
     if (modeWarning) modeWarning.classList.toggle("hidden", cfg.modo === "pos");
+    const poaWarning = $("#poa-mode-warning");
+    if (poaWarning) poaWarning.classList.toggle("hidden", cfg.modo === "poa");
+
+    const mineBtn = $("#mine-button");
+    if (mineBtn) {
+      if (cfg.modo === "poa") mineBtn.textContent = "Ir a PoA";
+      else if (cfg.modo === "pos") mineBtn.textContent = "Ir a PoS";
+      else mineBtn.textContent = "Iniciar minado";
+    }
 
     prepareSelects(s);
     if (!document.getElementById("config-n")?.dataset.loaded) {
@@ -268,7 +280,7 @@
 
   function eventClass(tipo) {
     if (["tx_rejected", "mine_rejected", "mine_timeout", "pos_rejected", "slash", "tamper"].includes(tipo)) return "event-bad";
-    if (["block", "mine_win", "pos_accepted", "pos_state", "pos_vote"].includes(tipo)) return "event-block";
+    if (["block", "mine_win", "pos_accepted", "pos_state", "pos_vote", "poa_block"].includes(tipo)) return "event-block";
     if (tipo.startsWith("reward")) return "event-good";
     if (["config", "reset"].includes(tipo)) return "event-warn";
     return "";
@@ -277,6 +289,7 @@
   function eventIcon(tipo) {
     if (tipo.startsWith("reward")) return "R";
     if (tipo.startsWith("tx")) return "TX";
+    if (tipo.startsWith("poa")) return "A";
     if (tipo.startsWith("pos")) return "P";
     if (tipo.startsWith("mine") || tipo === "block") return "B";
     if (["slash", "tamper", "tx_rejected"].includes(tipo)) return "!";
@@ -288,6 +301,7 @@
     if (filter === "tx") return tipo.startsWith("tx");
     if (filter === "block") return tipo === "block" || tipo.startsWith("mine");
     if (filter === "pos") return tipo.startsWith("pos") || tipo === "slash";
+    if (filter === "poa") return tipo.startsWith("poa");
     if (filter === "reward") return tipo.startsWith("reward");
     if (filter === "error") return ["tx_rejected", "mine_rejected", "mine_timeout", "pos_rejected", "slash", "tamper"].includes(tipo);
     return true;
@@ -376,6 +390,58 @@
     if (start) start.disabled = cfg.modo !== "pos" || ["APUESTAS", "SORTEO", "CANDIDATO", "VOTACION"].includes(pos.estado);
 
     if (pos.estado === "INACTIVO" || pos.estado === "APUESTAS") ensureStakeInputs(s);
+    renderPoa(s);
+  }
+
+  function showConsensusTab(name) {
+    consensusTab = name;
+    $$("[data-consensus-tab]").forEach((tab) => {
+      const active = tab.dataset.consensusTab === name;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    $$("[data-consensus-panel]").forEach((panel) => {
+      panel.classList.toggle("hidden", panel.dataset.consensusPanel !== name);
+    });
+  }
+
+  function renderPoa(s) {
+    const poa = s.poa || {};
+    const cfg = s.config || {};
+    setText("poa-state", poa.estado || "INACTIVO");
+    setText("poa-proposer", poa.proponente || "—");
+    setText("poa-height", poa.altura ?? "—");
+    setText("poa-authorities", (poa.autoridades || []).join(" · ") || "—");
+    setText("poa-signatures", (poa.firmas || []).join(" · ") || "—");
+    const warning = $("#poa-mode-warning");
+    if (warning) warning.classList.toggle("hidden", cfg.modo === "poa");
+    const button = $("#poa-block");
+    if (button) {
+      button.disabled = cfg.modo !== "poa";
+      button.textContent = cfg.modo === "poa" ? "Proponer y firmar bloque PoA" : "Activa PoA para proponer";
+    }
+    const cert = $("#poa-cert");
+    if (cert) cert.textContent = poa.certificado ? JSON.stringify(poa.certificado, null, 2) : "—";
+    const result = $("#poa-result");
+    if (result) {
+      if (poa.estado === "ACEPTADO") {
+        result.classList.remove("hidden", "alert-error");
+        result.classList.add("alert-success", "alert");
+        result.textContent = `Bloque ${poa.altura} aceptado. ${poa.proponente} firmó como autoridad de turno.`;
+      } else if (poa.estado === "RECHAZADO") {
+        result.classList.remove("hidden", "alert-success");
+        result.classList.add("alert-error", "alert");
+        result.textContent = `Bloque rechazado: ${poa.error || "firma o turno inválido"}.`;
+      } else {
+        result.classList.add("hidden");
+      }
+    }
+    if (cfg.modo !== lastConsensusMode) {
+      lastConsensusMode = cfg.modo;
+      showConsensusTab(cfg.modo === "poa" ? "poa" : "pos");
+    } else if (consensusTab === null) {
+      showConsensusTab("pos");
+    }
   }
 
   function ensureStakeInputs(s) {
@@ -400,7 +466,7 @@
     const height = blocks.length ? blocks[blocks.length - 1].cabecera.altura : 0;
     setText("chain-height", height);
     setText("chain-count", blocks.length);
-    setText("chain-validators", Object.keys(data.validadores || {}).length);
+    setText("chain-validators", (data.autoridades || []).length || Object.keys(data.validadores || {}).length);
     setText("chain-valid", data.valida ? "válida" : "inválida");
     setText("chain-reason", data.motivo || "sin alteraciones");
     const validEl = $("#chain-valid");
@@ -436,7 +502,7 @@
               <div><dt class="text-base-content/45">timestamp</dt><dd class="mono">${clock(c.timestamp)}</dd></div>
               <div><dt class="text-base-content/45">dificultad / nonce</dt><dd class="mono">${c.dificultad} / ${c.nonce}</dd></div>
               <div><dt class="text-base-content/45">recompensa</dt><dd class="mono">${num(c.recompensa)}</dd></div>
-              <div><dt class="text-base-content/45">pos_proof</dt><dd class="mono">${c.pos_proof ? "sí" : "—"}</dd></div>
+              <div><dt class="text-base-content/45">prueba de consenso</dt><dd class="mono">${c.pos_proof || c.poa_proof ? "sí" : "—"}</dd></div>
             </dl>
             <div class="mt-3 overflow-x-auto">
               <table class="table table-compact table-xs">
@@ -521,6 +587,10 @@
   function initMine() {
     $$("#mine-button").forEach((button) => {
       button.addEventListener("click", async () => {
+        if (snapshot && snapshot.config?.modo !== "pow") {
+          window.location.href = "/pos";
+          return;
+        }
         try {
           const data = await post("/minar", {});
           toast(`Minado iniciado (${data.txs ?? 0} tx)`, "success");
@@ -635,6 +705,18 @@
       $("#pos-dishonest").checked = false;
       $$("#pos-stake-inputs input[id^='pos-stake-']").forEach((input) => { input.value = ["N0", "N1", "N2"].includes(input.dataset.node) ? "100" : "0"; });
       $("#pos-result")?.classList.add("hidden");
+    });
+    $$("[data-consensus-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => showConsensusTab(tab.dataset.consensusTab || "pos"));
+    });
+    $("#poa-block")?.addEventListener("click", async () => {
+      try {
+        const data = await post("/poa_block", {});
+        toast(`Bloque PoA ${data.poa?.altura} firmado por ${data.poa?.proponente}`, "success");
+        await refresh();
+      } catch (error) {
+        toast(error.message, "error");
+      }
     });
   }
 

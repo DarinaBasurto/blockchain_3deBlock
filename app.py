@@ -279,6 +279,12 @@ def minar():
     return _ok(SIM.iniciar_minado())
 
 
+@app.post("/poa_block")
+def poa_block():
+    _datos_entrada()
+    return _ok(SIM.proponer_bloque_poa())
+
+
 @app.post("/config")
 def config():
     datos = _datos_entrada()
@@ -451,6 +457,7 @@ RUTAS_API = frozenset(
         "/cadena.json",
         "/transaccion",
         "/minar",
+        "/poa_block",
         "/config",
         "/reset",
         "/alterar",

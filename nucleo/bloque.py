@@ -199,6 +199,7 @@ class CabeceraBloque:
         recompensa: float = 0.0,
         consenso: str = "pow",
         pos_proof: dict[str, Any] | None = None,
+        poa_proof: dict[str, Any] | None = None,
         hash: str | None = None,
     ) -> None:
         self.version = version
@@ -212,10 +213,11 @@ class CabeceraBloque:
         self.recompensa = recompensa
         self.consenso = consenso
         self.pos_proof = pos_proof
+        self.poa_proof = poa_proof
         self.hash = hash or ""
 
     def sin_hash(self) -> dict[str, Any]:
-        return {
+        data = {
             "version": self.version,
             "altura": self.altura,
             "hash_anterior": self.hash_anterior,
@@ -228,10 +230,16 @@ class CabeceraBloque:
             "consenso": self.consenso,
             "pos_proof": self.pos_proof,
         }
+        # No se añade la clave cuando no existe para conservar los hashes de
+        # los bloques PoW/PoS anteriores a la incorporación de PoA.
+        if self.poa_proof is not None:
+            data["poa_proof"] = self.poa_proof
+        return data
 
     def pre_hash_dict(self) -> dict[str, Any]:
         data = self.sin_hash()
         data.pop("pos_proof", None)
+        data.pop("poa_proof", None)
         return data
 
     def calcular_hash(self) -> str:
@@ -261,6 +269,7 @@ class CabeceraBloque:
             recompensa=data.get("recompensa", 0.0),
             consenso=data.get("consenso", "pow"),
             pos_proof=data.get("pos_proof"),
+            poa_proof=data.get("poa_proof"),
             hash=data.get("hash"),
         )
 
@@ -316,7 +325,7 @@ class Bloque:
             raise ErrorBloque("Dificultad inválida")
         if not isinstance(c.nonce, int) or c.nonce < 0:
             raise ErrorBloque("Nonce inválido")
-        if c.consenso not in {"pow", "pos"}:
+        if c.consenso not in {"pow", "pos", "poa"}:
             raise ErrorBloque("Consenso inválido")
         if not _es_numero_finito(c.recompensa) or float(c.recompensa) < 0:
             raise ErrorBloque("Recompensa inválida")
@@ -379,6 +388,7 @@ def validar_cadena_detalle(
     dificultad_esperada: int | None = None,
     validadores: dict[str, str] | None = None,
     recompensa: float = RECOMPENSA_POR_DEFECTO,
+    autoridades: list[str] | None = None,
 ) -> tuple[bool, str | None]:
     try:
         bloques = [
@@ -425,6 +435,14 @@ def validar_cadena_detalle(
                     )
                     if not ok:
                         return False, motivo or f"PoS inválido en bloque {c.altura}"
+                elif c.consenso == "poa":
+                    from .poa import ProofOfAuthority
+
+                    ok, motivo = ProofOfAuthority(autoridades).validar_bloque(
+                        bloque, previo, validadores or {}
+                    )
+                    if not ok:
+                        return False, motivo or f"PoA inválido en bloque {c.altura}"
                 else:
                     return False, f"Consenso desconocido en bloque {c.altura}"
             else:
@@ -451,12 +469,14 @@ def validar_cadena(
     dificultad_esperada: int | None = None,
     validadores: dict[str, str] | None = None,
     recompensa: float = RECOMPENSA_POR_DEFECTO,
+    autoridades: list[str] | None = None,
 ) -> bool:
     ok, _ = validar_cadena_detalle(
         cadena,
         dificultad_esperada=dificultad_esperada,
         validadores=validadores,
         recompensa=recompensa,
+        autoridades=autoridades,
     )
     return ok
 

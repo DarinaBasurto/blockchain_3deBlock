@@ -1,6 +1,6 @@
-# 3deBlock — simulador de blockchain con PoW y PoS
+# 3deBlock — simulador de blockchain con PoW, PoS y PoA
 
-Simulador didáctico de una blockchain con dos mecanismos de consenso, recompensas con maduración, certificado PoS 2/3, castigo por dishonestidad y una prueba de conocimiento cero (Schnorr) aplicada a declaraciones.
+Simulador didáctico de una blockchain con tres mecanismos de consenso, recompensas con maduración, certificado PoS 2/3, consenso PoA con tres autoridades, castigo por dishonestidad y una prueba de conocimiento cero (Schnorr) aplicada a declaraciones.
 
 El caso de uso es **ManifestaNet**: la cadena guarda el hash y los metadatos mínimos de una declaración; el contenido y los datos personales quedan fuera de la cadena. El proyecto **no** implementa la plataforma legal completa (JWT, SAP, intranet, plazos).
 
@@ -38,7 +38,7 @@ bandit -r nucleo app.py
 pip-audit -r requirements.txt
 ```
 
-Estado actual: **75 pruebas pasan**, cobertura global 76 %, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
+Estado actual: **85 pruebas pasan**, cobertura global 76 %, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
 
 ## Arquitectura
 
@@ -50,6 +50,7 @@ nucleo/
   red.py               Nodo, red en memoria y estado de la simulación
   pow.py               PoW, nonces disjuntos, recompensa y madurez
   pos.py               Apuestas, sorteo, votación 2/3, certificado y slashing
+  poa.py               Autoridades, turno rotatorio, firma y validación PoA
   zkp.py               Schnorr con Fiat-Shamir sobre secp256k1
 templates/             Vistas Jinja
 static/                CSS compilado, JS vanilla y fuentes
@@ -66,6 +67,7 @@ docs/                  Alcance, decisiones y contexto ManifestaNet
 - **Recompensa:** 50 por bloque; el saldo pasa de pendiente a disponible a las 6 confirmaciones.
 - **PoS:** estados `APUESTAS → SORTEO → CANDIDATO → VOTACION → ACEPTADO/RECHAZADO`; sorteo reproducible `SHA256(semilla|prev_hash|número|intento)`; aceptación `3V >= 2A`.
 - **Certificado PoS:** el bloque lleva proponente, stakes, votos, `V`, `A` y firmas Ed25519; se verifica sin estado en memoria.
+- **PoA:** tres autoridades (N0, N1, N2), turno rotatorio por altura y una firma Ed25519 por bloque; `POST /poa_block` propone y difunde.
 - **Castigo:** Regla A (pierde toda la apuesta); Regla B disponible como parámetro de pruebas.
 - **Montos:** moneda > 0; declaración = 0; negativos, `NaN` e `Infinity` rechazados.
 - **Claves:** derivadas con PBKDF2; no hay claves privadas en texto plano.
@@ -87,7 +89,8 @@ Justificación frente a multifirma, Shamir y ring signatures: ZKP aporta privaci
 2. Enviar una transacción monetaria de `N0` a `N1`.
 3. Minar y observar la carrera, el ganador y la recompensa pendiente.
 4. Cambiar a PoS, repartir apuestas y votar; abrir el certificado del bloque.
-5. Activar proponente deshonesto y comprobar el slashing.
+5. Cambiar a PoA, abrir la pestaña PoA y proponer un bloque firmado por N0, N1 o N2.
+6. Activar proponente deshonesto y comprobar el slashing.
 6. Alterar un bloque y verificar que la cadena deja de ser válida.
 7. Generar una prueba ZKP y comprobar que el secreto no aparece en la respuesta.
 

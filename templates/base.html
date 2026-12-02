@@ -41,7 +41,7 @@
     <nav class="mt-3 space-y-1" aria-label="Navegación principal">
       <a class="sidebar-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-num">01</span><span>Vista general</span></a>
       <a class="sidebar-link {% if request.path == '/red' %}active{% endif %}" href="{{ url_for('red') }}"><span class="nav-num">02</span><span>Red y nodos</span></a>
-      <a class="sidebar-link {% if request.path == '/pos' %}active{% endif %}" href="{{ url_for('pos') }}"><span class="nav-num">03</span><span>Consenso PoS</span></a>
+      <a class="sidebar-link {% if request.path == '/pos' %}active{% endif %}" href="{{ url_for('pos') }}"><span class="nav-num">03</span><span>Consensos</span></a>
       <a class="sidebar-link {% if request.path == '/cadena' %}active{% endif %}" href="{{ url_for('cadena') }}"><span class="nav-num">04</span><span>Cadena</span></a>
       <a class="sidebar-link {% if request.path == '/zkp' %}active{% endif %}" href="{{ url_for('zkp') }}"><span class="nav-num">05</span><span>Prueba ZKP</span></a>
       <a class="sidebar-link {% if request.path == '/bitacora' %}active{% endif %}" href="{{ url_for('bitacora') }}"><span class="nav-num">06</span><span>Bitácora</span></a>
@@ -128,7 +128,7 @@
           <label class="form-control">
             <span class="label-text">Dificultad PoW</span>
             <input id="config-difficulty" name="dificultad" type="number" min="3" max="5" step="1" class="input input-bordered" required>
-            <span class="label-text-alt mt-1 text-base-content/45">3–5 en la UI; 64 solo en tests.</span>
+            <span class="label-text-alt mt-1 text-base-content/45">3–5 en la UI; se usa en PoW.</span>
           </label>
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
@@ -137,6 +137,7 @@
             <select id="config-mode" name="modo" class="select select-bordered">
               <option value="pow">PoW — prueba de trabajo</option>
               <option value="pos">PoS — prueba de participación</option>
+              <option value="poa">PoA — prueba de autoridad</option>
             </select>
           </label>
           <label class="form-control">

@@ -37,7 +37,7 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion._evento()</code><br><code class="code-inline">Simulacion.snapshot()["eventos"]</code></dd>
+      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion._evento()</code> añade a <code class="code-inline">self.eventos</code>; <code class="code-inline">snapshot()["eventos"]</code> corta los últimos 50; el JavaScript <code class="code-inline">renderEvents()</code> filtra por tipo.</dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>
@@ -57,6 +57,7 @@
       <button class="btn btn-xs filter-btn" data-filter="tx">Transacciones</button>
       <button class="btn btn-xs filter-btn" data-filter="block">Bloques</button>
       <button class="btn btn-xs filter-btn" data-filter="pos">PoS</button>
+      <button class="btn btn-xs filter-btn" data-filter="poa">PoA</button>
       <button class="btn btn-xs filter-btn" data-filter="reward">Recompensas</button>
       <button class="btn btn-xs filter-btn" data-filter="error">Rechazos</button>
     </div>

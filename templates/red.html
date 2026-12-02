@@ -14,7 +14,7 @@
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <button id="mine-button" class="btn btn-primary gap-2">Iniciar minado <span aria-hidden="true">→</span></button>
-    <a href="{{ url_for('pos') }}" class="btn btn-outline border-base-300">Ronda PoS</a>
+    <a href="{{ url_for('pos') }}" class="btn btn-outline border-base-300">Consensos</a>
   </div>
 </section>
 
@@ -37,7 +37,7 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Nodo</code><br><code class="code-inline">Nodo.recibir_bloque()</code> · <code class="code-inline">Nodo.recibir_cadena()</code></dd>
+      <dd><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Nodo.recibir_bloque()</code>, <code class="code-inline">Nodo.recibir_cadena()</code>, <code class="code-inline">Red.difundir_bloque()</code>; <code class="code-inline">copy.deepcopy</code> simula la difusión; <code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">compute_balances()</code>.</dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>
@@ -132,6 +132,6 @@
 {% block page_nav %}
 <nav class="page-nav" aria-label="Navegación entre pasos">
   <a class="page-nav-link" href="{{ url_for('dashboard') }}"><span aria-hidden="true">←</span> Paso 01 · Vista general</a>
-  <a class="page-nav-link" href="{{ url_for('pos') }}">Paso 03 · Consenso PoS <span aria-hidden="true">→</span></a>
+  <a class="page-nav-link" href="{{ url_for('pos') }}">Paso 03 · Consensos PoS/PoA <span aria-hidden="true">→</span></a>
 </nav>
 {% endblock %}

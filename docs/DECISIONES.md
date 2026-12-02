@@ -16,6 +16,7 @@
 | Desafío ZKP | Incluye emisor, mensaje y puntos | Evitar replay entre cuentas/mensajes |
 | Claves | PBKDF2-HMAC-SHA256, 200 000 iteraciones | No dejar claves en texto plano |
 | PoS | Certificado 2/3 dentro de la cabecera | Validación autocontenida |
+| PoA | Tres autoridades (N0–N2), turno rotatorio y una firma por bloque | Modelar una red permissionada con responsabilidad nominal |
 | UI | Tailwind + DaisyUI + JS vanilla | UI moderna sin SPA |
 | Persistencia | En memoria | Simulador didáctico |
 
@@ -25,3 +26,4 @@
 - La recompensa se acredita cuando la punta alcanza `altura_del_bloque + 6`.
 - El certificado PoS firma `(pre_hash, validador, voto)` y se verifica con las direcciones Ed25519 de los validadores.
 - El ZKP es educativo; no es constante en tiempo ni apto para producción.
+- PoA usa una firma única como simplificación didáctica. Un despliegue real requeriría 2/3 de firmas, HSMs, revocación de autoridades y gobernanza.

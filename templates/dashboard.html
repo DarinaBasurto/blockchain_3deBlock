@@ -10,7 +10,7 @@
   <div class="max-w-3xl">
     <p class="eyebrow">Vista general</p>
     <h1 class="page-title mt-3">Estado de la red</h1>
-    <p class="lede mt-4">Una cadena en memoria, {{ config.num_nodes }} nodos y dos formas de ponerse de acuerdo. Aquí empieza la demostración: configura, envía, mina y verifica.</p>
+    <p class="lede mt-4">Una cadena en memoria, {{ config.num_nodes }} nodos y tres formas de ponerse de acuerdo. Aquí empieza la demostración: configura, envía, mina y verifica.</p>
   </div>
   <div class="flex flex-wrap items-center gap-2">
     <button id="mine-button" class="btn btn-primary gap-2">Iniciar minado <span aria-hidden="true">→</span></button>
@@ -61,7 +61,7 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque</code><br><code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion.snapshot()</code></dd>
+      <dd><code class="code-inline">app.py</code> · Flask sirve la vista y la API JSON; <code class="code-inline">nucleo/red.py</code> · <code class="code-inline">Simulacion.snapshot()</code>; <code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque</code>, <code class="code-inline">Transaccion</code>; <code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">RondaMinado</code>.</dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>
@@ -128,7 +128,7 @@
         <p class="panel-title">Entrada a la cadena</p>
         <h2 id="tx-title" class="mt-1 text-base font-semibold">Enviar una transacción</h2>
       </div>
-      <a href="{{ url_for('pos') }}" class="panel-link">Ronda PoS <span aria-hidden="true">→</span></a>
+      <a href="{{ url_for('pos') }}" class="panel-link">Consensos PoS/PoA <span aria-hidden="true">→</span></a>
     </div>
     <div class="p-5">
       {% include "_tx_form.html" %}

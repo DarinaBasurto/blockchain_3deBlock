@@ -1,7 +1,7 @@
 # Auditoría de seguridad y revisión IA
 
 **Fecha:** 2026-12-01
-**Alcance:** `app.py` y el paquete `nucleo/`.
+**Alcance:** `app.py` y el paquete `nucleo/`, incluido `nucleo/poa.py`.
 **Fuera de alcance:** `templates/`, `static/` y el proyecto legado `blockchain/`.
 
 ## 1. Alcance
@@ -25,8 +25,8 @@ La interfaz Jinja y el JavaScript no forman parte de esta auditoría formal. La 
 |---|---|
 | `bandit` | Sin hallazgos |
 | `pip-audit` | Sin vulnerabilidades conocidas en las dependencias fijadas |
-| `pytest` | **75 pruebas aprobadas** |
-| Cobertura | **76 % global** (app 73 %, bloque 75 %, cripto 84 %, pos 79 %, pow 67 %, red 74 %, zkp 83 %) |
+| `pytest` | **85 pruebas aprobadas** |
+| Cobertura | **76 % global** (app 74 %, bloque 76 %, cripto 86 %, poa 77 %, pos 79 %, pow 67 %, red 75 %, zkp 83 %) |
 
 ## 4. Hallazgos y tratamiento
 
@@ -42,6 +42,7 @@ La interfaz Jinja y el JavaScript no forman parte de esta auditoría formal. La 
 | A8 | El ZKP no estaba ligado al emisor y los escalares no tenían cota | Baja | Corregido | El desafío incluye `emisor`; `parsear_escalar` limita la longitud y valida el rango; la autenticación real sigue siendo la firma Ed25519 de la transacción. |
 | A9 | Faltaban cabeceras de seguridad y `TRUSTED_HOSTS` | Baja | Mitigado | Se añadieron `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y CSP. `TRUSTED_HOSTS` se deja para despliegue porque la demo corre en localhost. |
 | A10 | Los errores internos se enmascaraban como 400 | Informativo | Aceptado | Se registra la excepción con `app.logger.exception` y se devuelve un mensaje controlado; no se filtra el stack al cliente. |
+| A11 | PoA con una sola firma y tres autoridades fijas | Media-baja | Aceptado | Es una simplificación didáctica. En producción se exige 2/3 de firmas, HSMs, revocación de autoridades y gobernanza; se documenta como riesgo residual. |
 
 ## 5. Controles correctos verificados
 
@@ -76,19 +77,19 @@ La segunda revisión confirmó los diez hallazgos y no encontró vulnerabilidade
 | ID | Severidad | Ubicación revisada | Resultado de la segunda revisión |
 |---|---|---|---|
 | A1 | Alta | `app.py:218-229`; `nucleo/red.py:822` | El contenido no se serializa; solo viajan tipo, ejercicio y hash. |
-| A2 | Media | `app.py:56-71`, `277`, `300`, `352` | Todas las rutas mutables exigen JSON; un formulario recibe 415. Persiste la firma en servidor como riesgo residual. |
-| A3 | Media | `app.py:283-295`, `317-348` | Faltantes de configuración, apuestas vacías y voto ausente se rechazan con 400. |
+| A2 | Media | `app.py:56-71`, `277`, `306`, `358` | Todas las rutas mutables exigen JSON; un formulario recibe 415. Persiste la firma en servidor como riesgo residual. |
+| A3 | Media | `app.py:289-301`, `323-354` | Faltantes de configuración, apuestas vacías y voto ausente se rechazan con 400. |
 | A4 | Media | `app.py:219-224` | Un hash de cliente distinto al derivado se rechaza con `HASH_DECLARACION`. |
 | A5 | Media | `nucleo/red.py:294`, `394` | Las apuestas abiertas se descuentan del saldo disponible antes de validar una tx monetaria. |
 | A6 | Media | `nucleo/red.py` (`recibir_bloque`, `recibir_cadena`) | La validación local cubre PoW/PoS, Merkle, firmas y certificado; no hay red P2P real. Se acepta como limitación de alcance. |
 | A7 | Baja | `app.py:30`; `nucleo/red.py` | El cuerpo HTTP está limitado a 1 MB; mempool y nonces quedan en memoria. Se acepta para el simulador. |
 | A8 | Baja | `nucleo/zkp.py:61`, `90-133` | El desafío incluye emisor y los escalares tienen cota; una prueba de otra cuenta no verifica. |
 | A9 | Baja | `app.py:35-50` | Cabeceras y CSP presentes; `TRUSTED_HOSTS` y TLS quedan para despliegue. |
-| A10 | Informativo | `app.py:475-477` | La excepción se registra y el cliente recibe un mensaje controlado; no se filtra el stack. |
+| A10 | Informativo | `app.py:482-484` | La excepción se registra y el cliente recibe un mensaje controlado; no se filtra el stack. |
 
 Controles correctos confirmados: no hay RCE, SQL, `eval` ni deserialización insegura; las claves de nodo se derivan con PBKDF2-HMAC-SHA256; las firmas Ed25519 y los hashes encadenados se verifican; el contenido de las declaraciones no aparece en `/estado` ni en `/cadena.json`.
 
-**Veredicto de la segunda revisión:** no quedan hallazgos críticos abiertos. A2 y A9 conservan riesgos residuales de demo local; A6, A7 y A10 se aceptan con la justificación anterior. La evidencia ejecutable es la suite de 75 pruebas, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
+**Veredicto de la segunda revisión:** no quedan hallazgos críticos abiertos. A2 y A9 conservan riesgos residuales de demo local; A6, A7 y A10 se aceptan con la justificación anterior; A11 se acepta como simplificación de PoA. La evidencia ejecutable es la suite de 85 pruebas, `bandit` sin hallazgos y `pip-audit` sin vulnerabilidades conocidas.
 
 ## 7. Riesgos residuales
 
@@ -109,7 +110,7 @@ No se dispone de un diff histórico independiente porque las correcciones se con
 | ID | Evidencia de código | Prueba de regresión | Comando |
 |---|---|---|---|
 | A1 | `app.py:218-229` deriva el hash y solo añade metadatos; `app.py:193-270` no acepta `datos` crudos. | `tests/test_routes.py:192` `test_declaracion_no_expone_contenido` | `pytest -q tests/test_routes.py::test_declaracion_no_expone_contenido` |
-| A2 | `app.py:56-71` exige JSON; llamadas en `app.py:277`, `300`, `352`; rutas mutables restantes validan al inicio. | `tests/test_routes.py:244` `test_rutas_mutables_exigen_json` (3 rutas) | `pytest -q tests/test_routes.py::test_rutas_mutables_exigen_json` |
+| A2 | `app.py:56-71` exige JSON; llamadas en `app.py:277`, `306`, `358`; rutas mutables restantes validan al inicio. | `tests/test_routes.py:244` `test_rutas_mutables_exigen_json` (3 rutas) | `pytest -q tests/test_routes.py::test_rutas_mutables_exigen_json` |
 | A3 | `app.py:283-295` campos de configuración; `app.py:317-334` apuestas; `app.py:340-348` voto. | `tests/test_routes.py:251` `test_config_exige_campos`; `tests/test_routes.py:37` JSON malformado | `pytest -q tests/test_routes.py::test_config_exige_campos tests/test_routes.py::test_app02_json_malformado` |
 | A4 | `app.py:219-224` compara el hash del cliente con el derivado y rechaza la diferencia. | `tests/test_routes.py:259` `test_declaracion_hash_distinto` | `pytest -q tests/test_routes.py::test_declaracion_hash_distinto` |
 | A5 | `nucleo/red.py:294` calcula stakes bloqueados; `nucleo/red.py:394` los descuenta del disponible. | `tests/test_routes.py:218` `test_apuesta_pos_bloquea_saldo` | `pytest -q tests/test_routes.py::test_apuesta_pos_bloquea_saldo` |
@@ -117,7 +118,8 @@ No se dispone de un diff histórico independiente porque las correcciones se con
 | A7 | `app.py:30` limita el cuerpo a 1 MB. | `tests/test_routes.py:47` `test_app07_body_mayor_a_1mb` | `pytest -q tests/test_routes.py::test_app07_body_mayor_a_1mb` |
 | A8 | `nucleo/zkp.py:61` valida escalares; `nucleo/zkp.py:90-102` y `115-133` incluyen emisor en el desafío. | `tests/test_zkp.py:41` `test_mensaje_o_emisor_incorrectos`; `tests/test_routes.py:230` `test_zkp_verify_prueba_manipulada` | `pytest -q tests/test_zkp.py::test_mensaje_o_emisor_incorrectos tests/test_routes.py::test_zkp_verify_prueba_manipulada` |
 | A9 | `app.py:35-50` añade cabeceras y CSP. | `tests/test_routes.py:211` `test_cabeceras_de_seguridad` | `pytest -q tests/test_routes.py::test_cabeceras_de_seguridad` |
-| A10 | `app.py:475-477` registra la excepción y devuelve un mensaje controlado. | Revisión de código; no se añadió prueba dedicada. | `sed -n '475,477p' app.py` |
+| A10 | `app.py:482-484` registra la excepción y devuelve un mensaje controlado. | Revisión de código; no se añadió prueba dedicada. | `sed -n '475,477p' app.py` |
+| A11 | `nucleo/poa.py` verifica turno, firma y `poa_proof`; la firma única queda documentada. | `tests/test_poa.py` (10 casos) | `pytest -q tests/test_poa.py` |
 
 ### 9.1 Comandos globales reproducidos
 
@@ -128,4 +130,4 @@ bandit -q -r nucleo app.py
 pip-audit -r requirements.txt
 ```
 
-Resultados: 75 pruebas aprobadas; cobertura 76 %; `bandit` sin hallazgos; `pip-audit` sin vulnerabilidades conocidas.
+Resultados: 85 pruebas aprobadas; cobertura 76 %; `bandit` sin hallazgos; `pip-audit` sin vulnerabilidades conocidas.

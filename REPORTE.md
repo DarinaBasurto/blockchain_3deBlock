@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Simulador didáctico de una blockchain con consenso PoW y PoS, interfaz web configurable, bitácora de eventos, validación criptográfica y una técnica avanzada de privacidad. El caso de uso es **ManifestaNet**: la cadena conserva el hash y los metadatos mínimos de una declaración; el contenido y los datos personales permanecen fuera de la cadena.
+Simulador didáctico de una blockchain con consenso PoW, PoS y PoA, interfaz web configurable, bitácora de eventos, validación criptográfica y una técnica avanzada de privacidad. El caso de uso es **ManifestaNet**: la cadena conserva el hash y los metadatos mínimos de una declaración; el contenido y los datos personales permanecen fuera de la cadena.
 
 ## 2. Arquitectura
 
@@ -14,6 +14,7 @@ Simulador didáctico de una blockchain con consenso PoW y PoS, interfaz web conf
 | Red | `nucleo/red.py` | Nodo, red en memoria, estado de la simulación |
 | PoW | `nucleo/pow.py` | Carrera de nonces, parada global, recompensas y madurez |
 | PoS | `nucleo/pos.py` | Apuestas, sorteo, votación 2/3, certificado y slashing |
+| PoA | `nucleo/poa.py` | Tres autoridades, turno rotatorio, firma Ed25519 y validación |
 | ZKP | `nucleo/zkp.py` | Schnorr con Fiat–Shamir sobre secp256k1 |
 | UI | `templates/`, `static/` | Tailwind + DaisyUI + JavaScript vanilla |
 
@@ -62,6 +63,7 @@ La prueba se puede incluir en `data["zkp"]`; el nodo la verifica antes de acepta
 - Dashboard con métricas, carrera PoW por nodo, últimos bloques y bitácora.
 - Red: tarjetas/tabla con intentos, hash, estado, altura, mempool, saldo disponible y pendiente.
 - PoS: stepper, apuestas, proponente, votos, umbral, certificado y slashing.
+- PoA: pestaña propia, tres autoridades, turno, firma y `poa_proof`.
 - Cadena: timeline, detalle y demostración de alteración.
 - ZKP: generación, verificación y manipulación.
 - Bitácora filtrable con bloques, rechazos, castigos y recompensas.
@@ -69,7 +71,7 @@ La prueba se puede incluir en `data["zkp"]`; el nodo la verifica antes de acepta
 
 ## 6. Pruebas y auditoría
 
-- 75 pruebas con `pytest`, incluyendo concurrencia, timeout, doble gasto, certificado PoS y ZKP.
+- 85 pruebas con `pytest`, incluyendo concurrencia, timeout, doble gasto, certificado PoS, PoA y ZKP.
 - Cobertura global: 76 % (puede variar al añadir pruebas).
 - `bandit`: sin hallazgos.
 - `pip-audit`: sin vulnerabilidades conocidas.

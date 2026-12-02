@@ -37,7 +37,7 @@
     </div>
     <div class="concept-item">
       <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque.validar()</code><br><code class="code-inline">nucleo/pow.py</code> · <code class="code-inline">validar_bloque()</code></dd>
+      <dd><code class="code-inline">nucleo/bloque.py</code> · <code class="code-inline">Bloque.validar_estructura()</code>, <code class="code-inline">validar_cadena_detalle()</code>, <code class="code-inline">merkle_root()</code>; <code class="code-inline">nucleo/cripto.py</code> · <code class="code-inline">sha256_hex()</code>; firmas Ed25519 de <code class="code-inline">cryptography</code>.</dd>
     </div>
     <div class="concept-item">
       <dt>Se conecta con</dt>
@@ -132,7 +132,7 @@
 
 {% block page_nav %}
 <nav class="page-nav" aria-label="Navegación entre pasos">
-  <a class="page-nav-link" href="{{ url_for('pos') }}"><span aria-hidden="true">←</span> Paso 03 · Consenso PoS</a>
+  <a class="page-nav-link" href="{{ url_for('pos') }}"><span aria-hidden="true">←</span> Paso 03 · Consensos PoS/PoA</a>
   <a class="page-nav-link" href="{{ url_for('zkp') }}">Paso 05 · Prueba ZKP <span aria-hidden="true">→</span></a>
 </nav>
 {% endblock %}

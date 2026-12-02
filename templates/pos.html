@@ -1,164 +1,238 @@
 {% extends "base.html" %}
-{% block title %}Consenso PoS{% endblock %}
+{% block title %}Consensos PoS y PoA{% endblock %}
 {% block page %}pos{% endblock %}
-{% block eyebrow %}Paso 03 · Prueba de participación{% endblock %}
-{% block heading %}Consenso PoS{% endblock %}
+{% block eyebrow %}Paso 03 · Prueba de participación y autoridad{% endblock %}
+{% block heading %}Consensos PoS y PoA{% endblock %}
 {% block step %}03{% endblock %}
 
 {% block content %}
 <section class="flex flex-wrap items-end justify-between gap-5">
   <div class="max-w-3xl">
-    <p class="eyebrow">Prueba de participación</p>
-    <h1 class="page-title mt-3">Consenso PoS</h1>
-    <p class="lede mt-4">En vez de gastar cómputo, los validadores bloquean saldo y votan. La ronda avanza por estados y termina en un certificado 2/3 que viaja dentro del bloque.</p>
+    <p class="eyebrow">Consensos permissionados</p>
+    <h1 class="page-title mt-3">Dos formas de validar</h1>
+    <p class="lede mt-4">PoS reparte el turno por apuesta y voto. PoA lo reparte entre tres autoridades identificadas y una firma por bloque. Las dos rutas terminan en la misma cadena.</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <span class="badge badge-outline badge-sm">peso = apuesta</span>
-    <span class="badge badge-outline badge-sm">3V ≥ 2A</span>
-    <span class="badge badge-outline badge-sm">castigo A</span>
+    <span class="badge badge-outline badge-sm">PoS · 3V ≥ 2A</span>
+    <span class="badge badge-outline badge-sm">PoA · 1 firma</span>
+    <span class="badge badge-outline badge-sm">3 autoridades</span>
   </div>
 </section>
 
-<div id="pos-mode-warning" class="alert alert-warning mt-5 hidden text-sm">
-  <span>El modo actual no es PoS. Cambia el consenso en Configurar o reinicia la simulación en modo PoS.</span>
+<div class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Tipo de consenso">
+  <button class="filter-btn active" type="button" role="tab" data-consensus-tab="pos" aria-selected="true">PoS · apuestas y voto</button>
+  <button class="filter-btn" type="button" role="tab" data-consensus-tab="poa" aria-selected="false">PoA · autoridades</button>
 </div>
 
-<section class="concept-card mt-4">
-  <div class="concept-head">
-    <div>
-      <p class="concept-kicker">Concepto · 03</p>
-      <h2 class="mt-1 text-base font-semibold">Cómo se elige un bloque</h2>
-    </div>
-    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">apuesta → sorteo → voto → certificado</span>
+<div data-consensus-panel="pos">
+  <div id="pos-mode-warning" class="alert alert-warning mt-4 hidden text-sm">
+    <span>El modo actual no es PoS. Cambia el consenso en Configurar o reinicia la simulación en modo PoS.</span>
   </div>
-  <dl class="concept-grid">
-    <div class="concept-item">
-      <dt>Qué es</dt>
-      <dd>PoS es un consenso donde el derecho a proponer depende del saldo apostado, no de la potencia de cálculo.</dd>
-    </div>
-    <div class="concept-item">
-      <dt>Para qué sirve</dt>
-      <dd>Reduce el gasto energético y hace costoso atacar: quien intenta falsificar arriesga su propia apuesta.</dd>
-    </div>
-    <div class="concept-item">
-      <dt>En el código</dt>
-      <dd><code class="code-inline">nucleo/pos.py</code><br><code class="code-inline">iniciar_ronda()</code> · <code class="code-inline">votar()</code> · <code class="code-inline">finalizar()</code></dd>
-    </div>
-    <div class="concept-item">
-      <dt>Se conecta con</dt>
-      <dd>El certificado se guarda en el bloque; Cadena lo muestra y verifica. Si el proponente es deshonesto, se aplica la Regla A.</dd>
-    </div>
-  </dl>
-</section>
 
-<section class="panel mt-4" aria-labelledby="pos-steps-title">
-  <div class="panel-header">
-    <div>
-      <p class="panel-title">Estado de la ronda</p>
-      <h2 id="pos-steps-title" class="mt-1 text-base font-semibold">Máquina de estados</h2>
+  <section class="concept-card mt-4">
+    <div class="concept-head">
+      <div>
+        <p class="concept-kicker">Concepto · 03A</p>
+        <h2 class="mt-1 text-base font-semibold">Cómo se elige un bloque en PoS</h2>
+      </div>
+      <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">apuesta → sorteo → voto → certificado</span>
     </div>
-    <span id="pos-state" class="badge badge-ghost">INACTIVO</span>
-  </div>
-  <div class="p-5">
-    <div id="pos-steps" class="flex flex-wrap gap-2" aria-label="Estados PoS">
-      <span class="step-badge" data-state="APUESTAS">1. Apuestas</span>
-      <span class="step-badge" data-state="SORTEO">2. Sorteo</span>
-      <span class="step-badge" data-state="CANDIDATO">3. Candidato</span>
-      <span class="step-badge" data-state="VOTACION">4. Votación</span>
-      <span class="step-badge" data-state="ACEPTADO">Aceptado</span>
-      <span class="step-badge" data-state="RECHAZADO">Rechazado</span>
-      <span class="step-badge" data-state="SUSPENDIDO">Suspendido</span>
-    </div>
-    <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Proponente</p><p id="pos-proposer" class="mt-1 font-mono text-sm">—</p></div>
-      <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Intento de sorteo</p><p id="pos-attempt" class="mt-1 font-mono text-sm">—</p></div>
-      <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Peso a favor / total</p><p id="pos-votes-summary" class="mt-1 font-mono text-sm">0 / 0</p></div>
-      <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Umbral 2/3</p><p id="pos-threshold" class="mt-1 text-sm font-semibold">—</p></div>
-    </div>
-    <div id="pos-result" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
-  </div>
-</section>
+    <dl class="concept-grid">
+      <div class="concept-item">
+        <dt>Qué es</dt>
+        <dd>PoS es un consenso donde el derecho a proponer depende del saldo apostado, no de la potencia de cálculo.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>Para qué sirve</dt>
+        <dd>Reduce el gasto energético y hace costoso atacar: quien intenta falsificar arriesga su propia apuesta.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>En el código</dt>
+        <dd><code class="code-inline">nucleo/pos.py</code> · <code class="code-inline">RondaPoS.apostar()</code>, <code class="code-inline">sortear()</code> con <code class="code-inline">hashlib.sha256</code>, <code class="code-inline">votar()</code>, <code class="code-inline">finalizar()</code>; <code class="code-inline">ProofOfStake.validar_bloque()</code>; las firmas las genera <code class="code-inline">cryptography</code> Ed25519 en <code class="code-inline">Wallet.firmar()</code>.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>Se conecta con</dt>
+        <dd>El certificado se guarda en la cabecera del bloque; Cadena lo muestra y verifica. Si el proponente es deshonesto, se aplica la Regla A.</dd>
+      </div>
+    </dl>
+  </section>
 
-<div class="mt-4 grid gap-4 xl:grid-cols-2">
-  <section class="panel" aria-labelledby="pos-stakes-title">
+  <section class="panel mt-4" aria-labelledby="pos-steps-title">
     <div class="panel-header">
       <div>
-        <p class="panel-title">1 · Apuestas</p>
-        <h2 id="pos-stakes-title" class="mt-1 text-base font-semibold">Bloquear saldo para participar</h2>
+        <p class="panel-title">Estado de la ronda</p>
+        <h2 id="pos-steps-title" class="mt-1 text-base font-semibold">Máquina de estados</h2>
       </div>
-      <span class="text-[10px] text-base-content/40">disponible</span>
+      <span id="pos-state" class="badge badge-ghost">INACTIVO</span>
     </div>
     <div class="p-5">
-      <div id="pos-stake-inputs" class="space-y-2">
-        <p class="empty-state">Cargando validadores…</p>
+      <div id="pos-steps" class="flex flex-wrap gap-2" aria-label="Estados PoS">
+        <span class="step-badge" data-state="APUESTAS">1. Apuestas</span>
+        <span class="step-badge" data-state="SORTEO">2. Sorteo</span>
+        <span class="step-badge" data-state="CANDIDATO">3. Candidato</span>
+        <span class="step-badge" data-state="VOTACION">4. Votación</span>
+        <span class="step-badge" data-state="ACEPTADO">Aceptado</span>
+        <span class="step-badge" data-state="RECHAZADO">Rechazado</span>
+        <span class="step-badge" data-state="SUSPENDIDO">Suspendido</span>
       </div>
-      <label class="mt-4 flex cursor-pointer items-center gap-3 rounded-lg border border-warning/30 bg-warning/5 p-3">
-        <input id="pos-dishonest" type="checkbox" class="checkbox checkbox-warning checkbox-sm">
-        <span><span class="block text-sm font-medium">Proponente deshonesto</span><span class="block text-xs text-base-content/55">Si el bloque se rechaza, pierde su apuesta (Regla A).</span></span>
-      </label>
-      <div class="mt-4 flex flex-wrap gap-2">
-        <button id="pos-start" class="btn btn-primary btn-sm">Iniciar ronda PoS</button>
-        <button id="pos-reset" class="btn btn-ghost btn-sm">Limpiar</button>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Proponente</p><p id="pos-proposer" class="mt-1 font-mono text-sm">—</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Intento de sorteo</p><p id="pos-attempt" class="mt-1 font-mono text-sm">—</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Peso a favor / total</p><p id="pos-votes-summary" class="mt-1 font-mono text-sm">0 / 0</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Umbral 2/3</p><p id="pos-threshold" class="mt-1 text-sm font-semibold">—</p></div>
       </div>
-      <p class="mt-3 text-[11px] leading-relaxed text-base-content/45">El sorteo usa <code class="code-inline">SHA256(semilla | prev_hash | número | intento)</code>. La semilla y el hash anterior hacen el resultado reproducible.</p>
+      <div id="pos-result" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="pos-vote-title">
-    <div class="panel-header">
-      <div>
-        <p class="panel-title">2 · Votación</p>
-        <h2 id="pos-vote-title" class="mt-1 text-base font-semibold">Aprobar o rechazar el candidato</h2>
-      </div>
-      <span class="text-[10px] text-base-content/40">firma Ed25519 por validador</span>
-    </div>
-    <div class="p-5">
-      <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
-        <label class="form-control">
-          <span class="label-text text-xs">Validador</span>
-          <select id="pos-validator" class="select select-bordered select-sm"></select>
-        </label>
-        <div class="flex items-end gap-2">
-          <button id="pos-vote-yes" class="btn btn-success btn-sm">Sí</button>
-          <button id="pos-vote-no" class="btn btn-error btn-sm">No</button>
+  <div class="mt-4 grid gap-4 xl:grid-cols-2">
+    <section class="panel" aria-labelledby="pos-stakes-title">
+      <div class="panel-header">
+        <div>
+          <p class="panel-title">1 · Apuestas</p>
+          <h2 id="pos-stakes-title" class="mt-1 text-base font-semibold">Bloquear saldo para participar</h2>
         </div>
+        <span class="text-[10px] text-base-content/40">disponible</span>
       </div>
-      <div class="mt-3 flex flex-wrap gap-2">
-        <button id="pos-vote-all-yes" class="btn btn-outline btn-sm">Sí a todos</button>
-        <button id="pos-vote-all-no" class="btn btn-outline btn-sm">No a todos</button>
-        <button id="pos-finalize" class="btn btn-primary btn-sm">Cerrar y certificar</button>
+      <div class="p-5">
+        <div id="pos-stake-inputs" class="space-y-2">
+          <p class="empty-state">Cargando validadores…</p>
+        </div>
+        <label class="mt-4 flex cursor-pointer items-center gap-3 rounded-lg border border-warning/30 bg-warning/5 p-3">
+          <input id="pos-dishonest" type="checkbox" class="checkbox checkbox-warning checkbox-sm">
+          <span><span class="block text-sm font-medium">Proponente deshonesto</span><span class="block text-xs text-base-content/55">Si el bloque se rechaza, pierde su apuesta (Regla A).</span></span>
+        </label>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="pos-start" class="btn btn-primary btn-sm">Iniciar ronda PoS</button>
+          <button id="pos-reset" class="btn btn-ghost btn-sm">Limpiar</button>
+        </div>
+        <p class="mt-3 text-[11px] leading-relaxed text-base-content/45">El sorteo usa <code class="code-inline">SHA256(semilla | prev_hash | número | intento)</code>. La semilla y el hash anterior hacen el resultado reproducible.</p>
       </div>
-      <div class="mt-5 grid gap-3 sm:grid-cols-2">
-        <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Votos emitidos</p><div id="pos-votes" class="mt-2 space-y-1 text-xs"></div></div>
-        <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Apuestas</p><div id="pos-stakes-list" class="mt-2 space-y-1 text-xs"></div></div>
+    </section>
+
+    <section class="panel" aria-labelledby="pos-vote-title">
+      <div class="panel-header">
+        <div>
+          <p class="panel-title">2 · Votación</p>
+          <h2 id="pos-vote-title" class="mt-1 text-base font-semibold">Aprobar o rechazar el candidato</h2>
+        </div>
+        <span class="text-[10px] text-base-content/40">firma Ed25519 por validador</span>
       </div>
-      <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">La ronda se acepta cuando <strong>3V ≥ 2A</strong>: el peso a favor alcanza dos tercios del total. Los votos se firman, no solo se cuentan.</p>
+      <div class="p-5">
+        <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label class="form-control">
+            <span class="label-text text-xs">Validador</span>
+            <select id="pos-validator" class="select select-bordered select-sm"></select>
+          </label>
+          <div class="flex items-end gap-2">
+            <button id="pos-vote-yes" class="btn btn-success btn-sm">Sí</button>
+            <button id="pos-vote-no" class="btn btn-error btn-sm">No</button>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="pos-vote-all-yes" class="btn btn-outline btn-sm">Sí a todos</button>
+          <button id="pos-vote-all-no" class="btn btn-outline btn-sm">No a todos</button>
+          <button id="pos-finalize" class="btn btn-primary btn-sm">Cerrar y certificar</button>
+        </div>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Votos emitidos</p><div id="pos-votes" class="mt-2 space-y-1 text-xs"></div></div>
+          <div class="rounded-lg border border-base-300 bg-base-200/40 p-3"><p class="eyebrow">Apuestas</p><div id="pos-stakes-list" class="mt-2 space-y-1 text-xs"></div></div>
+        </div>
+        <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">La ronda se acepta cuando <strong>3V ≥ 2A</strong>: el peso a favor alcanza dos tercios del total. Los votos se firman, no solo se cuentan.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel mt-4">
+    <div class="panel-header">
+      <div>
+        <p class="panel-title">Certificado y trazabilidad</p>
+        <h2 class="mt-1 text-base font-semibold">La prueba que viaja en el bloque</h2>
+      </div>
+      <span class="text-[10px] text-base-content/40">prueba autocontenida</span>
+    </div>
+    <div class="grid gap-4 p-5 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <p class="eyebrow">Historial de estados</p>
+        <div id="pos-history" class="mt-2 flex flex-wrap gap-1 text-[11px]"></div>
+        <p class="eyebrow mt-5">Resultado</p>
+        <p id="pos-cert-status" class="mt-2 text-sm text-base-content/60">Aún no hay certificado.</p>
+        <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">El certificado incluye proponente, stakes, votos, V, A y firmas. Se puede verificar sin depender del estado en memoria.</p>
+      </div>
+      <div>
+        <p class="eyebrow">pos_proof</p>
+        <pre id="pos-cert" class="code-block mt-2">—</pre>
+      </div>
     </div>
   </section>
 </div>
 
-<section class="panel mt-4">
-  <div class="panel-header">
-    <div>
-      <p class="panel-title">Certificado y trazabilidad</p>
-      <h2 class="mt-1 text-base font-semibold">La prueba que viaja en el bloque</h2>
-    </div>
-    <span class="text-[10px] text-base-content/40">prueba autocontenida</span>
+<div data-consensus-panel="poa" class="hidden">
+  <div id="poa-mode-warning" class="alert alert-warning mt-4 hidden text-sm">
+    <span>El modo actual no es PoA. Cambia el consenso en Configurar o reinicia la simulación en modo PoA.</span>
   </div>
-  <div class="grid gap-4 p-5 lg:grid-cols-[1fr_1.2fr]">
-    <div>
-      <p class="eyebrow">Historial de estados</p>
-      <div id="pos-history" class="mt-2 flex flex-wrap gap-1 text-[11px]"></div>
-      <p class="eyebrow mt-5">Resultado</p>
-      <p id="pos-cert-status" class="mt-2 text-sm text-base-content/60">Aún no hay certificado.</p>
-      <p class="mt-4 text-[11px] leading-relaxed text-base-content/45">El certificado incluye proponente, stakes, votos, V, A y firmas. Se puede verificar sin depender del estado en memoria.</p>
+
+  <section class="concept-card mt-4">
+    <div class="concept-head">
+      <div>
+        <p class="concept-kicker">Concepto · 03B</p>
+        <h2 class="mt-1 text-base font-semibold">Cómo se elige un bloque en PoA</h2>
+      </div>
+      <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">3 autoridades · 1 firma · turno</span>
     </div>
-    <div>
-      <p class="eyebrow">pos_proof</p>
-      <pre id="pos-cert" class="code-block mt-2">—</pre>
+    <dl class="concept-grid">
+      <div class="concept-item">
+        <dt>Qué es</dt>
+        <dd>PoA es un consenso permissionado: solo tres instituciones identificadas pueden proponer y firmar bloques.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>Para qué sirve</dt>
+        <dd>Modela órganos de control con responsabilidad nominal: no hay minería ni apuesta, sino turnos y firmas verificables.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>En el código</dt>
+        <dd><code class="code-inline">nucleo/poa.py</code> · <code class="code-inline">ProofOfAuthority.validar_bloque()</code>, <code class="code-inline">proposer_de()</code>, <code class="code-inline">firmar_poa()</code>; la firma la produce <code class="code-inline">Wallet.firmar()</code> con Ed25519 de <code class="code-inline">cryptography</code>.</dd>
+      </div>
+      <div class="concept-item">
+        <dt>Se conecta con</dt>
+        <dd>El bloque guarda <code class="code-inline">poa_proof</code> con proponente, altura, pre_hash, autoridades y firma. Cadena lo verifica y Bitácora registra el evento.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="panel mt-4" aria-labelledby="poa-title">
+    <div class="panel-header">
+      <div>
+        <p class="panel-title">Autoridades y bloque</p>
+        <h2 id="poa-title" class="mt-1 text-base font-semibold">Tres instituciones, un turno</h2>
+      </div>
+      <span id="poa-state" class="badge badge-ghost">INACTIVO</span>
     </div>
-  </div>
-</section>
+    <div class="p-5">
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Proponente</p><p id="poa-proposer" class="mt-1 font-mono text-sm">—</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Altura</p><p id="poa-height" class="mt-1 font-mono text-sm">—</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Autoridades</p><p id="poa-authorities" class="mt-1 font-mono text-sm">N0 · N1 · N2</p></div>
+        <div class="rounded-lg border border-base-300 p-3"><p class="eyebrow">Firmas</p><p id="poa-signatures" class="mt-1 font-mono text-sm">—</p></div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="poa-block" class="btn btn-primary btn-sm">Proponer y firmar bloque PoA</button>
+        <span class="text-[11px] text-base-content/45">El turno rota: N0 → N1 → N2 → N0.</span>
+      </div>
+      <div id="poa-result" class="mt-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+      <div class="mt-5">
+        <p class="eyebrow">poa_proof</p>
+        <pre id="poa-cert" class="code-block mt-2">—</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-4 grid gap-4 md:grid-cols-3">
+    <div class="panel p-5"><p class="panel-title">Firma</p><p class="mt-2 text-[12px] leading-relaxed text-base-content/60">El proponente firma <code class="code-inline">canonical_json</code> del payload con Ed25519. La firma se guarda en <code class="code-inline">poa_proof["firma"]</code>.</p></div>
+    <div class="panel p-5"><p class="panel-title">Turno</p><p class="mt-2 text-[12px] leading-relaxed text-base-content/60">La autoridad se elige con <code class="code-inline">proposer_de(altura, autoridades)</code>; no hay sorteo aleatorio ni stake.</p></div>
+    <div class="panel p-5"><p class="panel-title">Validación</p><p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Cada nodo comprueba firma, turno, <code class="code-inline">pre_hash</code>, Merkle y <code class="code-inline">hash_anterior</code> antes de aceptar.</p></div>
+  </section>
+</div>
 {% endblock %}
 
 {% block page_nav %}
