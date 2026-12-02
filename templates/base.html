@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="app-shell" data-page="{% block page %}dashboard{% endblock %}">
-  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-[264px] -translate-x-full transition-transform lg:static lg:translate-x-0">
+  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-[264px] -translate-x-full transition-transform lg:sticky lg:top-0 lg:translate-x-0">
     <div class="flex items-start justify-between gap-2">
       <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3" aria-label="Inicio 3deBlock">
         <span class="brand-mark">{{ icon("chain", "h-5 w-5") }}</span>
