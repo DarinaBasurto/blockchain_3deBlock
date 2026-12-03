@@ -1,0 +1,61 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./templates/**/*.html", "./static/js/**/*.js"],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["Outfit", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
+    },
+  },
+  plugins: [require("daisyui")],
+  daisyui: {
+    themes: [
+      {
+        manifesta: {
+          primary: "#0f766e",
+          "primary-content": "#f0fdfa",
+          secondary: "#1d4ed8",
+          "secondary-content": "#eff6ff",
+          accent: "#b45309",
+          "accent-content": "#fffbeb",
+          neutral: "#1b2723",
+          "neutral-content": "#f4f1e8",
+          "base-100": "#f7f4ec",
+          "base-200": "#efe9dc",
+          "base-300": "#ded5c5",
+          "base-content": "#1c2622",
+          info: "#0e7490",
+          success: "#15803d",
+          warning: "#b45309",
+          error: "#b91c1c",
+          "--rounded-box": "0.9rem",
+          "--rounded-btn": "0.6rem",
+          "--rounded-badge": "9999px",
+        },
+        manifestaDark: {
+          primary: "#2dd4bf",
+          "primary-content": "#042f2e",
+          secondary: "#60a5fa",
+          "secondary-content": "#172554",
+          accent: "#fbbf24",
+          "accent-content": "#451a03",
+          neutral: "#0f1b18",
+          "neutral-content": "#e7efe9",
+          "base-100": "#0b1413",
+          "base-200": "#111d1a",
+          "base-300": "#20302b",
+          "base-content": "#e7efe9",
+          info: "#22d3ee",
+          success: "#4ade80",
+          warning: "#fbbf24",
+          error: "#f87171",
+          "--rounded-box": "0.9rem",
+          "--rounded-btn": "0.6rem",
+          "--rounded-badge": "9999px",
+        },
+      },
+    ],
+  },
+};

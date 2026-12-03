@@ -1,120 +1,89 @@
-# tests/conftest.py
-"""Fixtures compartidos para la suite de pruebas (Sección 5)."""
+"""Fixtures compartidas de la suite."""
+
+from __future__ import annotations
+
 import pytest
 
-from blockchain.wallet import Wallet
-from blockchain.transaction import Transaction
-from blockchain.network import Network
-from blockchain.node import Node
-from blockchain.consensus.pow import ProofOfWork
-from blockchain.consensus.pos import Validator, PoSRound
-from api.app import create_app
-
-
-# ---------------------------------------------------------------------------
-# Criptografía / wallets
-# ---------------------------------------------------------------------------
-@pytest.fixture
-def fresh_wallet():
-    """Retorna una Wallet Ed25519 recién generada."""
-    return Wallet()
+from nucleo.bloque import REGISTRO, Transaccion
+from nucleo.cripto import Wallet, hash_declaracion, sha256_hex
 
 
 @pytest.fixture
-def funded_wallet():
-    """Retorna (Wallet, saldo contable simulado).
-
-    No existe todavía un ledger por wallet en el core; se usa un saldo
-    ficticio que los tests de negocio comparan contra `amount`.
-    """
-    wallet = Wallet()
-    balance = 100.0
-    return wallet, balance
+def wallet_a() -> Wallet:
+    return Wallet.generar()
 
 
-# ---------------------------------------------------------------------------
-# Transacciones
-# ---------------------------------------------------------------------------
 @pytest.fixture
-def valid_transaction():
-    """Factory: (sender_wallet, receiver_address, amount, data) -> Transaction firmada."""
+def wallet_b() -> Wallet:
+    return Wallet.generar()
 
-    def _make(sender_wallet, receiver_address, amount=10.0, data=None):
-        if data is None:
-            data = {"tipo_declaracion": "inicial", "ejercicio": 2024}
-        tx = Transaction(
-            sender_wallet.direccion(), receiver_address, amount, data
+
+@pytest.fixture
+def tx_factory(wallet_a: Wallet, wallet_b: Wallet):
+    def crear(
+        monto: float = 10.0,
+        *,
+        emisor: Wallet | None = None,
+        receptor: str | None = None,
+        proposito: str = "moneda",
+        datos: dict | None = None,
+        firmar: bool = True,
+    ) -> Transaccion:
+        emisor = emisor or wallet_a
+        tx = Transaccion(
+            emisor.direccion,
+            receptor or wallet_b.direccion,
+            monto,
+            proposito=proposito,
+            datos=datos or {},
         )
-        tx.firmar(sender_wallet)
+        if firmar:
+            tx.firmar(emisor)
         return tx
 
-    return _make
-
-
-# ---------------------------------------------------------------------------
-# Red / Nodos
-# ---------------------------------------------------------------------------
-@pytest.fixture
-def fresh_network():
-    """Factory: (num_nodes=4, difficulty=4) -> Network con ids N0..N{n-1}."""
-
-    def _make(num_nodes=4, difficulty=4):
-        network = Network()
-        for i in range(num_nodes):
-            node = Node(f"N{i}", ProofOfWork(difficulty=difficulty))
-            network.register(node)
-        return network
-
-    return _make
+    return crear
 
 
 @pytest.fixture
-def chain_with_n_blocks():
-    """Factory: (node, n=3) -> node con génesis + n bloques minados."""
+def declaracion_factory(wallet_a: Wallet):
+    def crear(ejercicio: int = 2026, *, emisor: Wallet | None = None) -> Transaccion:
+        emisor = emisor or wallet_a
+        contenido = {"documento": "declaracion-demo.pdf", "paginas": 3}
+        datos = {
+            "tipo_declaracion": "inicial",
+            "ejercicio": ejercicio,
+            "contenido": contenido,
+            "hash_declaracion": hash_declaracion(contenido),
+            "zkp": {
+                "Y": "00" * 64,
+                "R": "00" * 64,
+                "s": "01",
+                "message_hash": sha256_hex("demo"),
+            },
+        }
+        tx = Transaccion(emisor.direccion, REGISTRO, 0.0, proposito="declaracion", datos=datos)
+        tx.firmar(emisor)
+        return tx
 
-    def _build(node, n=3):
-        sender = Wallet()
-        receiver = Wallet()
-        for i in range(n):
-            # amount=0: this is a "registro" declaration, not a monetary transfer,
-            # so it does not require the sender to have a balance (see AGENTS.md).
-            tx = Transaction(
-                sender.direccion(),
-                receiver.direccion(),
-                0.0,
-                {"i": i, "tipo_declaracion": "inicial", "ejercicio": 2024},
-            )
-            tx.firmar(sender)
-            node.submit_transaction(tx)
-            node.mine()
-        return node
-
-    return _build
+    return crear
 
 
-# ---------------------------------------------------------------------------
-# PoS
-# ---------------------------------------------------------------------------
 @pytest.fixture
-def pos_validators_set():
-    """Factory: (staked_amounts: dict[str,float]) -> list[Validator]."""
+def client():
+    import app as appmod
 
-    def _make(staked_amounts):
-        validators = []
-        for vid, amount in staked_amounts.items():
-            v = Validator(id=vid, address=f"addr_{vid}", balance=amount)
-            validators.append(v)
-        return validators
-
-    return _make
-
-
-# ---------------------------------------------------------------------------
-# Flask
-# ---------------------------------------------------------------------------
-@pytest.fixture
-def flask_client():
-    """Cliente de pruebas de Flask (sin servidor en vivo)."""
-    app = create_app()
-    app.config["TESTING"] = True
-    return app.test_client()
+    appmod.app.config.update(TESTING=True)
+    with appmod.app.test_client() as cliente:
+        cliente.post("/reset", json={})
+        respuesta = cliente.post(
+            "/config",
+            json={
+                "num_nodes": 10,
+                "dificultad": 3,
+                "modo": "pow",
+                "semilla": "pytest-2026",
+            },
+        )
+        assert respuesta.status_code == 200, respuesta.get_data(as_text=True)
+        yield cliente
+        cliente.post("/reset", json={})

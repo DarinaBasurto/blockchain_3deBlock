@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Prueba ZKP{% endblock %}
+{% block page %}zkp{% endblock %}
+{% block eyebrow %}Paso 05 · Privacidad{% endblock %}
+{% block heading %}Conocimiento cero Schnorr{% endblock %}
+{% block step %}05{% endblock %}
+
+{% block content %}
+<section class="flex flex-wrap items-end justify-between gap-5">
+  <div class="max-w-3xl">
+    <p class="eyebrow">Privacidad verificable</p>
+    <h1 class="page-title mt-3">Probar sin revelar</h1>
+    <p class="lede mt-4">La prueba demuestra que conoces el secreto de una declaración sin publicarlo. El hash de la declaración sí queda on-chain; el contenido y el secreto no.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <span class="badge badge-outline badge-sm">secp256k1</span>
+    <span class="badge badge-outline badge-sm">Fiat–Shamir</span>
+    <span class="badge badge-outline badge-sm">Ed25519 para la tx</span>
+  </div>
+</section>
+
+<section class="concept-card mt-6">
+  <div class="concept-head">
+    <div>
+      <p class="concept-kicker">Concepto · 05</p>
+      <h2 class="mt-1 text-base font-semibold">Qué demuestra una prueba de conocimiento cero</h2>
+    </div>
+    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">Y = xG · sin revelar x</span>
+  </div>
+  <dl class="concept-grid">
+    <div class="concept-item">
+      <dt>Qué es</dt>
+      <dd>El declarante prueba que conoce un secreto <code class="code-inline">x</code> tal que <code class="code-inline">Y = xG</code>, sin mostrar <code class="code-inline">x</code>.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>Para qué sirve</dt>
+      <dd>Permite verificar una declaración sin publicar el dato sensible que la respalda. La transacción sigue autenticada con Ed25519.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>En el código</dt>
+      <dd>
+        <ul class="code-stack">
+          <li><code>py_ecc.secp256k1</code><span>Usa <code>G</code>, <code>multiply</code> y <code>add</code>.</span></li>
+          <li><code>secrets.randbelow()</code><span>Genera <code>x</code> y <code>r</code> sin <code>random</code>.</span></li>
+          <li><code>generar_prueba()</code><span>Calcula <code>Y = xG</code>, <code>R = rG</code> y <code>s = r + cx</code>.</span></li>
+          <li><code>datos["zkp"]</code><span>La prueba viaja dentro de la transacción.</span></li>
+        </ul>
+      </dd>
+    </div>
+    <div class="concept-item">
+      <dt>Se conecta con</dt>
+      <dd>La prueba se pega en una declaración del Dashboard y viaja en <code class="code-inline">datos["zkp"]</code>. El nodo la verifica antes de aceptar la tx.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="route-strip mt-4" aria-label="Pasos de la prueba ZKP">
+  <div class="route-step is-active"><span class="route-num">01</span><div><strong>Mensaje</strong><span>Contenido y emisor.</span></div></div>
+  <div class="route-step"><span class="route-num">02</span><div><strong>Prueba</strong><span>Compromiso y respuesta.</span></div></div>
+  <div class="route-step"><span class="route-num">03</span><div><strong>Verificación</strong><span>Sin revelar el secreto.</span></div></div>
+  <div class="route-step"><span class="route-num">04</span><div><strong>Uso</strong><span>La prueba entra en la tx.</span></div></div>
+</section>
+
+<div class="mt-4 grid gap-4 xl:grid-cols-[1.05fr_1fr]">
+  <section class="panel" aria-labelledby="zkp-create-title">
+    <div class="panel-header">
+      <div>
+        <p class="panel-title">Generar prueba</p>
+        <h2 id="zkp-create-title" class="mt-1 text-base font-semibold">El secreto no sale del formulario</h2>
+      </div>
+      <span class="text-[10px] text-base-content/40">emisor + hash</span>
+    </div>
+    <form id="zkp-form" class="space-y-4 p-5" novalidate>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <label class="form-control">
+          <span class="label-text text-xs">Emisor</span>
+          <select id="zkp-emisor" class="select select-bordered select-sm" required></select>
+        </label>
+        <label class="form-control">
+          <span class="label-text text-xs">Tipo de declaración</span>
+          <select id="zkp-tipo" class="select select-bordered select-sm">
+            <option value="inicial">Inicial</option>
+            <option value="modificacion">Modificación</option>
+            <option value="conclusion">Conclusión</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-[1fr_120px]">
+        <label class="form-control">
+          <span class="label-text text-xs">Contenido / folio (off-chain)</span>
+          <input id="zkp-contenido" class="input input-bordered input-sm" value="Declaración de intereses 2026" required>
+        </label>
+        <label class="form-control">
+          <span class="label-text text-xs">Ejercicio</span>
+          <input id="zkp-ejercicio" type="number" min="2000" max="2100" value="2026" class="input input-bordered input-sm">
+        </label>
+      </div>
+      <label class="form-control">
+        <span class="label-text text-xs">Secreto (hex, 1..N-1)</span>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <input id="zkp-secreto" class="input input-bordered input-sm min-w-0 flex-1 font-mono" placeholder="Genera uno aleatorio o pega el tuyo">
+          <button id="zkp-random" type="button" class="btn btn-outline btn-sm w-full sm:w-auto">Aleatorio</button>
+        </div>
+        <span class="label-text-alt mt-1 text-base-content/45">En una aplicación real sería una llave custodiada; aquí es material didáctico.</span>
+      </label>
+      <div class="rounded-lg border border-base-300 bg-base-200/50 p-3">
+        <p class="eyebrow">Hash de declaración (message_hash)</p>
+        <p id="zkp-hash" class="mt-1 break-all font-mono text-[12px] text-base-content/70">—</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary btn-sm">Generar prueba</button>
+        <button id="zkp-verify" type="button" class="btn btn-outline btn-sm">Verificar</button>
+        <button id="zkp-tamper" type="button" class="btn btn-warning btn-sm">Manipular y verificar</button>
+      </div>
+      <div id="zkp-result" class="hidden rounded-lg border px-3 py-2 text-xs" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="zkp-proof-title">
+    <div class="panel-header">
+      <div>
+        <p class="panel-title">Prueba y verificación</p>
+        <h2 id="zkp-proof-title" class="mt-1 text-base font-semibold">JSON listo para la tx</h2>
+      </div>
+      <span class="text-[10px] text-base-content/40">no revela x</span>
+    </div>
+    <div class="space-y-4 p-5">
+      <label class="form-control">
+        <span class="label-text text-xs">Prueba ZKP</span>
+        <textarea id="zkp-proof" rows="10" class="textarea textarea-bordered font-mono text-[12px]" placeholder="La prueba aparecerá aquí…"></textarea>
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button id="zkp-copy" type="button" class="btn btn-outline btn-sm">Copiar JSON</button>
+        <button id="zkp-use" type="button" class="btn btn-primary btn-sm">Usar en una declaración</button>
+      </div>
+      <div class="alert alert-info py-2 text-[12px]">
+        <span>La prueba se liga al emisor y al hash. Si cambias el contenido, el emisor o un campo de la prueba, la verificación falla.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="mt-4 grid gap-4 md:grid-cols-3">
+  <div class="panel p-5">
+    <p class="panel-title">Secreto</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Un escalar <code class="code-inline">x</code> que solo conoce el declarante. Nunca se serializa en la prueba.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">Compromiso</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60"><code class="code-inline">Y = xG</code> es público; recuperar <code class="code-inline">x</code> desde <code class="code-inline">Y</code> es el problema discreto.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">Contexto</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">El desafío incluye emisor y hash para evitar reutilizar la prueba en otra declaración.</p>
+  </div>
+</section>
+{% with seccion = 5 %}{% include "_repaso.html" %}{% endwith %}
+{% endblock %}
+
+{% block page_nav %}
+<nav class="page-nav" aria-label="Navegación entre pasos">
+  <a class="page-nav-link" href="{{ url_for('cadena') }}"><span aria-hidden="true">←</span> Paso 04 · Cadena</a>
+  <a class="page-nav-link" href="{{ url_for('bitacora') }}">Paso 06 · Bitácora <span aria-hidden="true">→</span></a>
+</nav>
+{% endblock %}

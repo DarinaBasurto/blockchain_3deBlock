@@ -1,82 +1,105 @@
-# tests/test_pow.py
-"""Pruebas de Proof-of-Work, fork resolution y maduración de recompensas."""
-from types import SimpleNamespace
+"""Pruebas de PoW, recompensas y madurez."""
 
-import pytest
+from __future__ import annotations
 
-from blockchain.ledger import compute_balances, available_of, REWARD
+import threading
 
-
-def test_pow_two_winners_tie_breaking(fresh_network):
-    """POW-01: dos ganadores en la misma ronda (desempate por hash menor)."""
-    from blockchain.consensus.pow import pick_winner
-
-    a = SimpleNamespace(hash="0000abc")
-    b = SimpleNamespace(hash="0000123")
-    assert pick_winner([(None, a), (None, b)])[1].hash == "0000123"
-    assert pick_winner([(None, a)])[1].hash == "0000abc"
-    assert pick_winner([]) is None
+from nucleo.bloque import (
+    Bloque,
+    CabeceraBloque,
+    crear_genesis,
+    validar_cadena_detalle,
+)
+from nucleo.cripto import Wallet
+from nucleo.pow import RondaMinado, compute_balances
+from nucleo.red import Nodo
 
 
-@pytest.mark.xfail(reason="requires live mining thread")
-def test_concurrent_mining_request_rejected(flask_client):
-    """POW-02: solicitar minado concurrente es rechazado con 409."""
-    r1 = flask_client.post("/minar")
-    assert r1.status_code in (200, 302)
-    r2 = flask_client.post("/minar")
-    assert r2.status_code == 409
-    body = r2.get_json()
-    assert body["ok"] is False
-    assert "en curso" in body["error"].lower()
+def _nodos(cantidad: int = 3) -> list[Nodo]:
+    return [Nodo(f"N{i}", Wallet.generar()) for i in range(cantidad)]
 
 
-@pytest.mark.xfail(reason="stop_event cancellation loop not implemented in testable way")
-def test_pow_timeout_or_cancellation(fresh_network):
-    """POW-03: dificultad excesiva → cancelación por stop_event o límite de rondas."""
-    network = fresh_network()
-    node = network.nodes["N0"]
-    # Requiere un worker de minado cancelable
-    assert hasattr(node.consensus, "stop_event")
+def test_nonces_disjuntos_y_timeout() -> None:
+    nodos = _nodos(3)
+    ronda = RondaMinado(
+        nodos,
+        [],
+        crear_genesis().cabecera.hash,
+        1,
+        dificultad=64,
+        timeout=5,
+        max_intentos=3,
+        timestamp=1234.0,
+    )
+    resultado = ronda.ejecutar()
+    assert resultado["ganador"] is None
+    assert ronda.stop_event.is_set()
+    for i, nodo in enumerate(nodos):
+        assert ronda.nonces_probados[nodo.id] == [i, i + 3, i + 6]
+    assert not any(
+        hilo.name.startswith("pow-") for hilo in threading.enumerate()
+    )
 
 
-def test_reward_maturity_requires_six_confirmations():
-    """POW-04: recompensa consultada antes de 6 confirmaciones permanece pendiente."""
-    miner = "MINER_ADDR"
-
-    # Cadena: génesis + 3 bloques minados por `miner`
-    chain = []
-    for h in range(4):
-        header = SimpleNamespace(miner=miner if h > 0 else "")
-        blk = SimpleNamespace(header=header, transactions=[])
-        chain.append(blk)
-
-    bal = compute_balances(chain, maturity=6)
-    # tip=3, todos los bloques minados están por debajo del umbral
-    assert bal[miner]["pending"] == 3 * REWARD
-    assert bal[miner]["available"] == 0.0
-
-    # Extender a 10 bloques (tip=9)
-    for h in range(4, 10):
-        header = SimpleNamespace(miner=miner)
-        blk = SimpleNamespace(header=header, transactions=[])
-        chain.append(blk)
-
-    bal = compute_balances(chain, maturity=6)
-    # Bloques en h=1,2,3 maduraron (tip - h >= 6) → 3*REWARD disponibles
-    # Bloques en h=4..9 siguen pendientes → 6*REWARD
-    assert bal[miner]["available"] == 3 * REWARD
-    assert bal[miner]["pending"] == 6 * REWARD
+def test_desempate_por_hash_menor() -> None:
+    candidatos = {
+        "N0": {"nodo_id": "N0", "hash": "ff" * 32},
+        "N1": {"nodo_id": "N1", "hash": "00" * 32},
+    }
+    ganador = RondaMinado.pick_winner(candidatos)
+    assert ganador is not None
+    assert ganador["nodo_id"] == "N1"
 
 
-def test_available_of_unknown_address():
-    """POW-04 (aux): address desconocida devuelve 0.0."""
-    assert available_of("UNKNOWN", []) == 0.0
+def test_recompensa_explicita_no_falsificable() -> None:
+    wallet = Wallet.generar()
+    genesis = crear_genesis()
+    cabecera = CabeceraBloque(
+        altura=1,
+        hash_anterior=genesis.cabecera.hash,
+        dificultad=0,
+        minero=wallet.direccion,
+        recompensa=100.0,
+        timestamp=1000.0,
+    )
+    bloque = Bloque(cabecera, [])
+    ok, motivo = validar_cadena_detalle([genesis, bloque])
+    assert not ok
+    assert "Recompensa" in (motivo or "")
 
 
-@pytest.mark.xfail(reason="coinbase reward transaction not yet in repo")
-def test_fake_reward_amount_rejected(fresh_network):
-    """POW-05: recompensa falsa (monto distinto al establecido) es rechazada."""
-    network = fresh_network()
-    node = network.nodes["N0"]
-    # No existe concepto de coinbase en el core actual
-    assert hasattr(node.consensus, "validate_reward")
+def test_madurez_seis_confirmaciones() -> None:
+    wallet = Wallet.generar()
+    cadena = [crear_genesis()]
+    for altura in range(1, 8):
+        cabecera = CabeceraBloque(
+            altura=altura,
+            hash_anterior=cadena[-1].cabecera.hash,
+            dificultad=0,
+            minero=wallet.direccion,
+            recompensa=50.0,
+            timestamp=1000.0 + altura,
+        )
+        cadena.append(Bloque(cabecera, []))
+
+    balances = compute_balances(cadena, madurez=6)
+    cuenta = balances[wallet.direccion]
+    assert cuenta["disponible"] == 50.0
+    assert cuenta["pendiente"] == 300.0
+
+
+def test_dificultad_inalcanzable_no_cuelga() -> None:
+    nodos = _nodos(2)
+    ronda = RondaMinado(
+        nodos,
+        [],
+        crear_genesis().cabecera.hash,
+        1,
+        dificultad=64,
+        timeout=0.1,
+        max_intentos=10**9,
+        timestamp=1234.0,
+    )
+    resultado = ronda.ejecutar()
+    assert resultado["ganador"] is None
+    assert resultado["error"] == "timeout"

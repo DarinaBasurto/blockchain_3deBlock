@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Error {{ codigo }}{% endblock %}
+{% block page %}error{% endblock %}
+{% block eyebrow %}Error{% endblock %}
+{% block heading %}No se pudo completar la operación{% endblock %}
+
+{% block content %}
+<section class="panel mx-auto mt-10 max-w-xl p-8 text-center">
+  <p class="font-mono text-5xl font-bold text-error">{{ codigo }}</p>
+  <h1 class="mt-4 text-xl font-bold">La simulación sigue en pie</h1>
+  <p class="mt-2 text-sm text-base-content/60">{{ mensaje }}</p>
+  <div class="mt-6 flex justify-center gap-2">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Volver al dashboard</a>
+    <button onclick="history.back()" class="btn btn-outline btn-sm">Atrás</button>
+  </div>
+</section>
+{% endblock %}

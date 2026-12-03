@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Bitácora{% endblock %}
+{% block page %}bitacora{% endblock %}
+{% block eyebrow %}Paso 06 · Trazabilidad{% endblock %}
+{% block heading %}Bitácora de eventos{% endblock %}
+{% block step %}06{% endblock %}
+
+{% block content %}
+<section class="flex flex-wrap items-end justify-between gap-5">
+  <div class="max-w-3xl">
+    <p class="eyebrow">Trazabilidad</p>
+    <h1 class="page-title mt-3">Lo que acaba de pasar</h1>
+    <p class="lede mt-4">La simulación registra bloques, transacciones, rondas PoS, castigos y recompensas. Esta vista muestra los últimos 50 eventos; no es un historial ilimitado.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <span id="event-count" class="badge badge-ghost">0 eventos</span>
+    <button id="event-refresh" class="btn btn-outline border-base-300">Actualizar</button>
+  </div>
+</section>
+
+<section class="concept-card mt-6">
+  <div class="concept-head">
+    <div>
+      <p class="concept-kicker">Concepto · 06</p>
+      <h2 class="mt-1 text-base font-semibold">Para qué sirve una bitácora</h2>
+    </div>
+    <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-base-content/35">evento · tipo · nodo · altura</span>
+  </div>
+  <dl class="concept-grid">
+    <div class="concept-item">
+      <dt>Qué es</dt>
+      <dd>Un registro ordenado de lo que hizo la simulación: transacciones aceptadas o rechazadas, bloques, estados PoS y castigos.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>Para qué sirve</dt>
+      <dd>Permite reconstruir la demo y explicar por qué un bloque o una transacción terminó en un estado concreto.</dd>
+    </div>
+    <div class="concept-item">
+      <dt>En el código</dt>
+      <dd>
+        <ul class="code-stack">
+          <li><code>Simulacion._evento()</code><span>Añade el evento a <code>self.eventos</code>.</span></li>
+          <li><code>snapshot()["eventos"]</code><span>Devuelve los últimos 50.</span></li>
+          <li><code>renderEvents()</code><span>Filtra y pinta en el frontend.</span></li>
+        </ul>
+      </dd>
+    </div>
+    <div class="concept-item">
+      <dt>Se conecta con</dt>
+      <dd>Cada página produce eventos; aquí se filtran por tipo. Los rechazos y el slashing son la evidencia de que las reglas se aplican.</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="panel mt-4" aria-labelledby="filters-title">
+  <div class="panel-header">
+    <div>
+      <p class="panel-title">Filtros</p>
+      <h2 id="filters-title" class="mt-1 text-base font-semibold">Qué quieres ver</h2>
+    </div>
+    <div class="nav-scroll" role="group" aria-label="Filtros de bitácora">
+      <button class="btn btn-xs filter-btn active" data-filter="all">Todo</button>
+      <button class="btn btn-xs filter-btn" data-filter="tx">Transacciones</button>
+      <button class="btn btn-xs filter-btn" data-filter="block">Bloques</button>
+      <button class="btn btn-xs filter-btn" data-filter="pos">PoS</button>
+      <button class="btn btn-xs filter-btn" data-filter="poa">PoA</button>
+      <button class="btn btn-xs filter-btn" data-filter="reward">Recompensas</button>
+      <button class="btn btn-xs filter-btn" data-filter="error">Rechazos</button>
+    </div>
+  </div>
+  <div id="event-list" class="max-h-[70vh] overflow-auto px-5 py-2">
+    <p class="empty-state">Los eventos aparecerán aquí.</p>
+  </div>
+</section>
+
+<section class="mt-4 grid gap-4 md:grid-cols-3">
+  <div class="panel p-5">
+    <p class="panel-title">Rechazos</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Firma inválida, saldo insuficiente, doble gasto o declaración duplicada. El evento explica el motivo.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">Recompensas</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">La recompensa nace pendiente y madura a las 6 confirmaciones. La bitácora muestra ambos momentos.</p>
+  </div>
+  <div class="panel p-5">
+    <p class="panel-title">Slashing</p>
+    <p class="mt-2 text-[12px] leading-relaxed text-base-content/60">Si el proponente PoS es deshonesto y el bloque se rechaza, pierde su apuesta. El castigo queda registrado.</p>
+  </div>
+</section>
+{% with seccion = 6 %}{% include "_repaso.html" %}{% endwith %}
+{% endblock %}
+
+{% block page_nav %}
+<nav class="page-nav" aria-label="Navegación entre pasos">
+  <a class="page-nav-link" href="{{ url_for('zkp') }}"><span aria-hidden="true">←</span> Paso 05 · Prueba ZKP</a>
+  <a class="page-nav-link" href="{{ url_for('dashboard') }}">Volver al inicio <span aria-hidden="true">→</span></a>
+</nav>
+{% endblock %}

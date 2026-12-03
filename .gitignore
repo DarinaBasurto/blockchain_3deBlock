@@ -1,9 +1,20 @@
-.env
-.venv
+# Entorno Python
 .venv/
-env
-.pytest_cache
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
 
+# Build de la UI
 node_modules/
+dist/
+
+# Proyecto legado (tiene su propio repositorio)
+blockchain_3deBlock/
+
+# Artefactos locales
+*.log
+.DS_Store

@@ -1,0 +1,165 @@
+{% macro icon(name, cls="h-5 w-5") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == "dashboard" %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>{% elif name == "network" %}<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2 6.5 16.8M12 7.2l5.5 9.6M7.2 19h9.6"/>{% elif name == "vote" %}<path d="M9 12l2 2 4-4"/><path d="M5 7h14v14H5z"/><path d="M9 4h6"/>{% elif name == "chain" %}<path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.2-1.2"/>{% elif name == "lock" %}<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>{% elif name == "log" %}<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>{% elif name == "settings" %}<path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/>{% elif name == "sun" %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>{% elif name == "moon" %}<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>{% elif name == "refresh" %}<path d="M20 11a8 8 0 0 0-14.9-4M4 5v5h5"/><path d="M4 13a8 8 0 0 0 14.9 4M20 19v-5h-5"/>{% elif name == "menu" %}<path d="M4 7h16M4 12h16M4 17h16"/>{% elif name == "check" %}<path d="m5 12 4 4L19 6"/>{% elif name == "alert" %}<path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/>{% elif name == "spark" %}<path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/>{% endif %}
+</svg>
+{%- endmacro %}
+<!doctype html>
+<html lang="es" data-theme="manifesta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulador didáctico de blockchain 3deBlock con PoW, PoS y ZKP.">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}3deBlock{% endblock %} · Simulador blockchain</title>
+  <script>
+    (() => {
+      const t = localStorage.getItem("3deblock-theme");
+      if (t === "manifestaDark") document.documentElement.dataset.theme = "manifestaDark";
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/Outfit-Variable.ttf') }}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="app-shell" data-page="{% block page %}dashboard{% endblock %}">
+  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 w-[264px] -translate-x-full transition-transform lg:sticky lg:top-0 lg:translate-x-0">
+    <div class="flex items-start justify-between gap-2">
+      <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3" aria-label="Inicio 3deBlock">
+        <span class="brand-mark">{{ icon("chain", "h-5 w-5") }}</span>
+        <span>
+          <span class="block text-base font-semibold tracking-tight text-white">3deBlock</span>
+          <span class="block text-[10px] uppercase tracking-[0.2em] text-white/45">ManifestaNet lab</span>
+        </span>
+      </a>
+      <button id="sidebar-close" class="btn btn-ghost btn-sm text-white/60 lg:hidden" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <div class="mt-10 flex items-center justify-between px-1">
+      <span class="text-[10px] uppercase tracking-[0.22em] text-white/35">Recorrido</span>
+      <span class="font-mono text-[10px] text-white/30">06 pasos</span>
+    </div>
+
+    <nav class="mt-3 space-y-1" aria-label="Navegación principal">
+      <a class="sidebar-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-num">01</span><span>Vista general</span></a>
+      <a class="sidebar-link {% if request.path == '/red' %}active{% endif %}" href="{{ url_for('red') }}"><span class="nav-num">02</span><span>Red y nodos</span></a>
+      <a class="sidebar-link {% if request.path == '/pos' %}active{% endif %}" href="{{ url_for('pos') }}"><span class="nav-num">03</span><span>Consensos</span></a>
+      <a class="sidebar-link {% if request.path == '/cadena' %}active{% endif %}" href="{{ url_for('cadena') }}"><span class="nav-num">04</span><span>Cadena</span></a>
+      <a class="sidebar-link {% if request.path == '/zkp' %}active{% endif %}" href="{{ url_for('zkp') }}"><span class="nav-num">05</span><span>Prueba ZKP</span></a>
+      <a class="sidebar-link {% if request.path == '/bitacora' %}active{% endif %}" href="{{ url_for('bitacora') }}"><span class="nav-num">06</span><span>Bitácora</span></a>
+    </nav>
+
+    <div class="sidebar-status mt-8">
+      <div class="flex items-center justify-between">
+        <span class="eyebrow">Red</span>
+        <span id="net-dot" class="status-dot"></span>
+      </div>
+      <div class="mt-3 flex items-baseline justify-between">
+        <span class="text-[12px] text-white/45">Altura</span>
+        <span id="side-height" class="font-mono text-xs font-semibold text-white/85">0</span>
+      </div>
+      <div class="mt-1 flex items-baseline justify-between">
+        <span class="text-[12px] text-white/45">Modo</span>
+        <span id="side-mode" class="font-mono text-[10px] uppercase tracking-wider text-primary">pow</span>
+      </div>
+      <div class="mt-1 flex items-baseline justify-between">
+        <span class="text-[12px] text-white/45">Nodos</span>
+        <span id="side-nodes" class="font-mono text-xs font-semibold text-white/85">0</span>
+      </div>
+    </div>
+
+    <p class="sidebar-note">Los datos personales de ManifestaNet nunca se suben a la cadena: solo hashes y metadatos.</p>
+  </aside>
+
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-black/40 lg:hidden"></div>
+
+  <div class="min-w-0">
+    <header class="topbar">
+      <div class="flex h-[74px] items-center gap-3 px-4 sm:px-6">
+        <button id="sidebar-open" class="btn btn-ghost btn-sm lg:hidden" aria-label="Abrir menú">{{ icon("menu") }}</button>
+        <div class="min-w-0">
+          <p class="eyebrow">{% block eyebrow %}Simulador{% endblock %}</p>
+          <div class="mt-1 flex items-baseline gap-3">
+            <p class="truncate text-sm font-semibold">{% block heading %}Panel de control{% endblock %}</p>
+            <span class="hidden shrink-0 font-mono text-[10px] tracking-[0.14em] text-base-content/30 sm:inline">PASO {% block step %}01{% endblock %} / 06</span>
+          </div>
+        </div>
+        <div class="ml-auto flex items-center gap-2">
+          <span id="top-status" class="hidden items-center gap-2 rounded-full border border-base-300 bg-base-100 px-3 py-1.5 text-[12px] text-base-content/55 sm:flex">
+            <span id="top-status-dot" class="status-dot"></span>
+            <span id="top-status-text">Listo</span>
+          </span>
+          <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle text-base-content/55" aria-label="Cambiar tema" title="Cambiar tema">
+            <span class="theme-icon theme-icon-sun">{{ icon("sun", "h-5 w-5") }}</span>
+            <span class="theme-icon theme-icon-moon">{{ icon("moon", "h-5 w-5") }}</span>
+          </button>
+          <button id="open-config" class="btn btn-outline btn-sm gap-2 border-base-300">
+            {{ icon("settings", "h-4 w-4") }}<span class="hidden sm:inline">Configurar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1480px] px-4 py-8 sm:px-6 lg:py-10">
+      {% block content %}{% endblock %}
+      {% block page_nav %}{% endblock %}
+      <footer class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-base-300 pt-5 text-[10px] text-base-content/35">
+        <span class="font-semibold uppercase tracking-[0.16em] text-base-content/50">3deBlock · ManifestaNet</span>
+        <span>PoW · PoS · ZKP Schnorr</span>
+        <span class="font-mono">on-chain: hashes y metadatos</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="config-modal" class="modal">
+    <div class="modal-box max-w-xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Configuración de la simulación</h2>
+          <p class="mt-1 text-xs text-base-content/60">Cambiar N o el modo reinicia la cadena, el mempool y las rondas activas.</p>
+        </div>
+        <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle" aria-label="Cerrar">✕</button></form>
+      </div>
+      <form id="config-form" class="mt-5 space-y-4">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="form-control">
+            <span class="label-text">Número de nodos (N)</span>
+            <input id="config-n" name="num_nodes" type="number" min="10" max="20" step="1" class="input input-bordered" required>
+            <span class="label-text-alt mt-1 text-base-content/45">Entre 10 y 20.</span>
+          </label>
+          <label class="form-control">
+            <span class="label-text">Dificultad PoW</span>
+            <input id="config-difficulty" name="dificultad" type="number" min="3" max="5" step="1" class="input input-bordered" required>
+            <span class="label-text-alt mt-1 text-base-content/45">3–5 en la UI; se usa en PoW.</span>
+          </label>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="form-control">
+            <span class="label-text">Consenso</span>
+            <select id="config-mode" name="modo" class="select select-bordered">
+              <option value="pow">PoW — prueba de trabajo</option>
+              <option value="pos">PoS — prueba de participación</option>
+              <option value="poa">PoA — prueba de autoridad</option>
+            </select>
+          </label>
+          <label class="form-control">
+            <span class="label-text">Semilla de sorteo PoS</span>
+            <input id="config-seed" name="semilla" type="text" maxlength="64" class="input input-bordered" placeholder="demo-2026">
+            <span class="label-text-alt mt-1 text-base-content/45">Repetible con la misma cadena y apuestas.</span>
+          </label>
+        </div>
+        <div class="alert alert-info py-2 text-xs">
+          <span>La recompensa es 50 y madura a las 6 confirmaciones. El fondeo inicial es de simulación: N0=500, N1=200, N2=200.</span>
+        </div>
+        <div class="modal-action">
+          <button type="button" id="reset-sim" class="btn btn-ghost">Reiniciar cadena</button>
+          <button type="submit" class="btn btn-primary">Aplicar configuración</button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button aria-label="Cerrar">close</button></form>
+  </dialog>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

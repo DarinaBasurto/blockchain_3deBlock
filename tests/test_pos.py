@@ -1,121 +1,151 @@
-# tests/test_pos.py
-"""Pruebas de Proof-of-Stake: apuestas, sorteo, votación y slashing."""
+"""Pruebas de PoS: apuestas, sorteo, 2/3, certificado y slashing."""
+
+from __future__ import annotations
+
 import pytest
 
-from blockchain.consensus.pos import Validator, PoSRound
+from nucleo.cripto import Wallet
+from nucleo.pos import (
+    ErrorPoS,
+    ProofOfStake,
+    RondaPoS,
+    Validator,
+)
+from nucleo.red import ErrorSimulacion, Simulacion
 
 
-def test_pos_no_validators_with_balance():
-    """POS-01: ningún validador con saldo → no se inicia el sorteo."""
-    validators = [
-        Validator(id="V1", address="a1", balance=0.0),
-        Validator(id="V2", address="a2", balance=0.0),
-    ]
-    round_ = PoSRound(validators, prev_hash="0" * 64, block_number=1)
-
-    ok, msg = round_.collect_stakes({"V1": 10.0})
-    assert ok is False
-    assert "insuficiente" in msg.lower() or "inválida" in msg.lower()
-
-    assert round_.sortition() is None
-
-
-def test_pos_invalid_stake_amount():
-    """POS-02: apuesta mayor al saldo, cero o negativa es rechazada."""
-    for bad in (100.0, 0.0, -10.0):
-        validators = [Validator(id="V1", address="a1", balance=50.0)]
-        round_ = PoSRound(validators, prev_hash="0" * 64, block_number=1)
-        ok, msg = round_.collect_stakes({"V1": bad})
-        assert ok is False
-        lowered = msg.lower()
-        assert (
-            "inválida" in lowered
-            or "insuficiente" in lowered
-            or "saldo" in lowered
+def _validadores(stakes: tuple[float, ...] = (100.0, 100.0, 100.0)) -> list[Validator]:
+    validadores: list[Validator] = []
+    for indice, stake in enumerate(stakes):
+        wallet = Wallet.generar()
+        validadores.append(
+            Validator(f"V{indice}", wallet.direccion, wallet, stake=stake)
         )
+    return validadores
 
 
-def test_pos_voting_exact_two_thirds_threshold():
-    """POS-03: votación exactamente en 2/3 (3V >= 2A) acepta el bloque."""
-    validators = [
-        Validator(id="V1", address="a1", balance=100.0),
-        Validator(id="V2", address="a2", balance=100.0),
-        Validator(id="V3", address="a3", balance=100.0),
-    ]
-    round_ = PoSRound(validators, prev_hash="0" * 64, block_number=1)
-    ok, _ = round_.collect_stakes({"V1": 100.0, "V2": 100.0, "V3": 100.0})
-    assert ok is True
-
-    round_.sortition()
-    round_.vote("V1", True)
-    round_.vote("V2", True)
-    round_.vote("V3", False)
-
-    accepted, V, A = round_.tally()
-    assert A == 300.0
-    assert V == 200.0
-    assert accepted is True
-
-    result = round_.finalize()
-    assert result["accepted"] is True
-    # Tras aceptar, las apuestas se liberan
-    for v in validators:
-        assert v.stake == 0.0
-
-
-def test_pos_unauthorized_or_duplicate_vote():
-    """POS-04: voto de nodo no validador o doble voto es rechazado."""
-    validators = [
-        Validator(id="V1", address="a1", balance=100.0),
-        Validator(id="V2", address="a2", balance=100.0),
-    ]
-    round_ = PoSRound(validators, prev_hash="0" * 64, block_number=1)
-    round_.collect_stakes({"V1": 100.0, "V2": 100.0})
-
-    ok, msg = round_.vote("NodoX", True)
-    assert ok is False
-    assert "desconocido" in msg.lower()
-
-    ok, _ = round_.vote("V1", True)
-    assert ok is True
-
-    ok, msg = round_.vote("V1", True)
-    assert ok is False
-    assert "ya votó" in msg.lower()
-
-
-def test_pos_dishonest_proposer_slashing():
-    """POS-05: proponente deshonesto es penalizado y se requiere nuevo intento."""
-    validators = [
-        Validator(id="V1", address="a1", balance=100.0),
-        Validator(id="V2", address="a2", balance=100.0),
-        Validator(id="V3", address="a3", balance=100.0),
-    ]
-    round_ = PoSRound(
-        validators, prev_hash="0" * 64, block_number=1,
-        slash_rule="A",
+def _ronda(
+    validadores: list[Validator] | None = None,
+    *,
+    deshonesto: bool = False,
+) -> RondaPoS:
+    return RondaPoS(
+        validadores or _validadores(),
+        semilla="semilla-reproducible",
+        numero_bloque=1,
+        deshonesto=deshonesto,
     )
-    round_.collect_stakes({"V1": 100.0, "V2": 100.0, "V3": 100.0})
-
-    proposer = round_.sortition()
-    assert proposer is not None
-
-    stake_before = proposer.stake
-    # Todos votan NO → 3V = 0 < 2A
-    for v in validators:
-        round_.vote(v.id, False)
-
-    result = round_.finalize()
-    assert result["accepted"] is False
-    assert result["slashed"] == stake_before
-    assert result["new_attempt_needed"] is True
 
 
-def test_pos_all_validators_slashed_to_zero():
-    """POS-06: todos los validadores castigados hasta quedar sin saldo."""
-    validators = [
-        Validator(id="V1", address="a1", balance=100.0),
-        Validator(id="V2", address="a2", balance=100.0),
-    ]
-    # Requiere orquestación multi-ronda con detención al agotar stakes
-    assert validators is not None
+def _apostar_todo(ronda: RondaPoS) -> None:
+    ronda.apostar({v.id: v.stake for v in ronda.validadores.values()})
+
+
+def test_apuesta_mayor_que_saldo_y_apuestas_invalidas() -> None:
+    sim = Simulacion(num_nodes=10, modo="pos", dificultad=3)
+    with pytest.raises(ErrorSimulacion):
+        sim.iniciar_pos({"N0": 600.0})
+    with pytest.raises(ErrorSimulacion):
+        sim.iniciar_pos({"N0": 0.0})
+    with pytest.raises(ErrorSimulacion):
+        sim.iniciar_pos({"N0": -1.0})
+    with pytest.raises(ErrorSimulacion):
+        sim.iniciar_pos({"N9": 100.0})
+
+
+def test_sorteo_reproducible() -> None:
+    primera = _ronda()
+    segunda = _ronda()
+    _apostar_todo(primera)
+    _apostar_todo(segunda)
+    assert primera.sortear().id == segunda.sortear().id
+
+
+def test_umbral_dos_tercios_exacto() -> None:
+    aceptada = _ronda(_validadores((100.0, 100.0, 100.0)))
+    _apostar_todo(aceptada)
+    aceptada.sortear()
+    aceptada.votar("V0", "si")
+    aceptada.votar("V1", "si")
+    resultado = aceptada.finalizar()
+    assert resultado["V"] == 200.0
+    assert resultado["A"] == 300.0
+    assert resultado["valida"] is True
+
+    rechazada = _ronda(_validadores((100.0, 99.0, 101.0)))
+    rechazada.apostar({"V0": 100.0, "V1": 99.0, "V2": 101.0})
+    rechazada.sortear()
+    rechazada.votar("V0", "si")
+    rechazada.votar("V1", "si")
+    resultado = rechazada.finalizar()
+    assert resultado["V"] == 199.0
+    assert resultado["A"] == 300.0
+    assert resultado["valida"] is False
+
+
+def test_voto_duplicado_y_desconocido() -> None:
+    ronda = _ronda()
+    _apostar_todo(ronda)
+    ronda.sortear()
+    ronda.votar("V0", "si")
+    with pytest.raises(ErrorPoS):
+        ronda.votar("V0", "no")
+    with pytest.raises(ErrorPoS):
+        ronda.votar("V9", "si")
+
+
+def test_proponente_deshonesto_pierde_apuesta() -> None:
+    ronda = _ronda(deshonesto=True)
+    _apostar_todo(ronda)
+    proponente = ronda.sortear()
+    stake_original = proponente.stake
+    ronda.votar_todos("si")
+    resultado = ronda.finalizar()
+    assert resultado["valida"] is True
+    assert proponente.id in resultado["castigados"]
+    assert proponente.stake == 0.0
+    assert stake_original == 100.0
+
+
+def test_todos_castigados_suspende() -> None:
+    validadores = _validadores((100.0,))
+    ronda = _ronda(validadores, deshonesto=True)
+    _apostar_todo(ronda)
+    ronda.sortear()
+    ronda.votar_todos("si")
+    ronda.finalizar()
+    assert validadores[0].activo is False
+
+    with pytest.raises(ErrorPoS):
+        ronda.apostar({"V0": 100.0})
+
+    with pytest.raises(ErrorPoS):
+        RondaPoS([]).apostar({})
+
+
+def test_certificado_valido_e_invalido() -> None:
+    ronda = _ronda()
+    _apostar_todo(ronda)
+    ronda.sortear()
+    ronda.votar_todos("si")
+    resultado = ronda.finalizar()
+    assert resultado["valida"] is True
+    bloque = resultado["bloque"]
+    validadores = {v.id: v.direccion for v in ronda.validadores.values()}
+    ok, motivo = ProofOfStake().validar_bloque(bloque, None, validadores)
+    assert ok, motivo
+
+    bloque.cabecera.pos_proof["V"] = 0.0
+    ok, _ = ProofOfStake().validar_bloque(bloque, None, validadores)
+    assert not ok
+
+
+def test_finalizar_pos_en_simulacion() -> None:
+    sim = Simulacion(num_nodes=10, modo="pos", dificultad=3, semilla="pos-test")
+    estado = sim.iniciar_pos({"N0": 100.0, "N1": 100.0, "N2": 100.0})
+    assert estado["estado"] == "VOTACION"
+    sim.votar_pos("todos", "si")
+    resultado = sim.finalizar_pos()
+    assert resultado["estado"] == "ACEPTADO"
+    assert resultado["bloque"] is not None
+    assert sim.nodos[0].altura == 1
