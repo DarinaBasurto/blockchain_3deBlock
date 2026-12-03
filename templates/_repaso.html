@@ -1,0 +1,38 @@
+{% set datos = repaso[seccion] %}
+{% set total = datos.preguntas|length %}
+<section class="panel repaso mt-8" data-repaso aria-labelledby="repaso-title">
+  <div class="panel-header">
+    <div>
+      <p class="panel-title">Repaso · Paso {{ "%02d"|format(seccion) }}</p>
+      <h2 id="repaso-title" class="mt-1 text-base font-semibold">Comprueba lo que aprendiste en {{ datos.titulo }}</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="badge badge-ghost badge-sm" aria-live="polite"><span data-repaso-score>0</span>&nbsp;/&nbsp;{{ total }} correctas</span>
+      <button type="button" class="btn btn-ghost btn-xs" data-repaso-reset>Reiniciar</button>
+    </div>
+  </div>
+  <p class="px-5 pt-4 text-[12px] text-base-content/50">Elige una opción en cada pregunta. Verás al instante si acertaste y por qué.</p>
+  <ol class="repaso-list">
+    {% for p in datos.preguntas %}
+    <li class="repaso-item" data-correcta="{{ p.correcta }}">
+      <p class="repaso-question" id="repaso-q{{ loop.index }}">
+        <span class="repaso-num">{{ "%02d"|format(loop.index) }}</span>
+        <span>{{ p.pregunta }}</span>
+      </p>
+      <div class="repaso-options" role="group" aria-labelledby="repaso-q{{ loop.index }}">
+        {% for opcion in p.opciones %}
+        <button type="button" class="repaso-option" data-index="{{ loop.index0 }}" aria-pressed="false">
+          <span class="repaso-letter">{{ letras[loop.index0] }}</span>
+          <span>{{ opcion }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <p class="repaso-feedback hidden" role="status">
+        <strong data-repaso-verdict></strong>
+        <span>{{ p.explicacion }}</span>
+      </p>
+    </li>
+    {% endfor %}
+  </ol>
+  <div class="repaso-summary hidden border-t border-base-300 px-5 py-4 text-sm" data-repaso-summary role="status"></div>
+</section>

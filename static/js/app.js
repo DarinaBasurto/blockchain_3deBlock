@@ -872,7 +872,77 @@
     }
   }
 
+  function initRepaso() {
+    const LETRAS = ["A", "B", "C", "D"];
+    $$("[data-repaso]").forEach((bloque) => {
+      const items = $$(".repaso-item", bloque);
+      const scoreEl = $("[data-repaso-score]", bloque);
+      const summary = $("[data-repaso-summary]", bloque);
+
+      const actualizar = () => {
+        const respondidas = items.filter((li) => li.dataset.respondida);
+        const aciertos = respondidas.filter((li) => li.dataset.respondida === "ok").length;
+        scoreEl.textContent = String(aciertos);
+        if (respondidas.length === items.length) {
+          const mensaje = aciertos === items.length
+            ? "¡Perfecto! Respondiste todo correctamente."
+            : aciertos >= Math.ceil(items.length * 0.7)
+              ? "Buen trabajo. Revisa las explicaciones de las que fallaste."
+              : "Vale la pena repasar esta sección y volver a intentarlo.";
+          summary.textContent = `Resultado: ${aciertos} de ${items.length}. ${mensaje}`;
+          summary.classList.remove("hidden");
+        } else {
+          summary.classList.add("hidden");
+        }
+      };
+
+      items.forEach((li) => {
+        const correcta = Number(li.dataset.correcta);
+        const opciones = $$(".repaso-option", li);
+        const feedback = $(".repaso-feedback", li);
+        const veredicto = $("[data-repaso-verdict]", li);
+        opciones.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (li.dataset.respondida) return;
+            const elegida = Number(btn.dataset.index);
+            const acierto = elegida === correcta;
+            li.dataset.respondida = acierto ? "ok" : "error";
+            opciones.forEach((o, i) => {
+              o.disabled = true;
+              o.setAttribute("aria-pressed", String(o === btn));
+              if (i === correcta) o.classList.add("is-correct");
+              else if (o === btn) o.classList.add("is-wrong");
+              else o.classList.add("is-dim");
+            });
+            veredicto.textContent = acierto
+              ? "Correcto."
+              : `Incorrecto. La respuesta es la ${LETRAS[correcta]}.`;
+            feedback.classList.remove("hidden", "is-correct", "is-wrong");
+            feedback.classList.add(acierto ? "is-correct" : "is-wrong");
+            actualizar();
+          });
+        });
+      });
+
+      $("[data-repaso-reset]", bloque)?.addEventListener("click", () => {
+        items.forEach((li) => {
+          delete li.dataset.respondida;
+          $$(".repaso-option", li).forEach((o) => {
+            o.disabled = false;
+            o.setAttribute("aria-pressed", "false");
+            o.classList.remove("is-correct", "is-wrong", "is-dim");
+          });
+          const feedback = $(".repaso-feedback", li);
+          feedback.classList.add("hidden");
+          feedback.classList.remove("is-correct", "is-wrong");
+        });
+        actualizar();
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initRepaso();
     initTheme();
     initShell();
     initMine();

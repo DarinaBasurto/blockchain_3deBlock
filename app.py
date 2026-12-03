@@ -22,6 +22,7 @@ from nucleo.bloque import (
 from nucleo.cripto import ErrorCripto, canonical_json, hash_declaracion, sha256_hex
 from nucleo.red import ErrorSimulacion, Simulacion
 from nucleo.zkp import ErrorZKP, generar_prueba, hash_mensaje, verificar_prueba
+from repaso import LETRAS, REPASO
 
 
 app = Flask(__name__)
@@ -30,6 +31,12 @@ app.config["JSON_SORT_KEYS"] = False
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 SIM = Simulacion()
+
+
+@app.context_processor
+def _contexto_repaso():
+    """Expone los cuestionarios de repaso a todas las plantillas."""
+    return {"repaso": REPASO, "letras": LETRAS}
 
 
 @app.after_request
